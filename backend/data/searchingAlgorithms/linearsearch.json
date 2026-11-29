@@ -1,0 +1,67 @@
+{
+	"name": "Linear Search",
+	"summary": "Finds a value by checking the elements of an array one after the other.",
+	"description": [
+		"Linear Search looks for a value by checking the elements of an array one after the other, from the first to the last. As soon as an element equals the target, it returns its index. If it reaches the end without a match, the target is not in the array and it returns -1.",
+		"It needs no preparation and works on any array, sorted or not, which is why the array here is in random order. The price is speed: if the target is near the end or missing, almost every element has to be checked. On average a value that is in the array takes about n / 2 checks.",
+		"Binary Search needs at most 20 checks to find a value among a million elements, Linear Search up to a million. But Binary Search only works on a sorted array. Sorting first only pays off if the same array is searched many times, so for a single search Linear Search is often the better choice."
+	],
+	"complexity": { "best": "O(1)", "average": "O(n)", "worst": "O(n)", "space": "O(1)" },
+	"properties": [
+		{ "label": "Input", "value": "Any array, sorted or not" },
+		{ "label": "Checks for a million elements", "value": "Up to 1,000,000" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function linearSearch(arr, target) {",
+				"    for (let i = 0; i < arr.length; i++) {",
+				"        if (arr[i] === target) {",
+				"            return i;",
+				"        }",
+				"    }",
+				"    return -1;",
+				"}"
+			],
+			"steps": {
+				"init": [1],
+				"compare": [2, 3],
+				"found": [2, 3, 4],
+				"notFound": [7]
+			}
+		},
+		"python": {
+			"lines": [
+				"def linear_search(arr, target):",
+				"    for i in range(len(arr)):",
+				"        if arr[i] == target:",
+				"            return i",
+				"    return -1"
+			],
+			"steps": {
+				"init": [1],
+				"compare": [2, 3],
+				"found": [2, 3, 4],
+				"notFound": [5]
+			}
+		},
+		"java": {
+			"lines": [
+				"static int linearSearch(int[] arr, int target) {",
+				"    for (int i = 0; i < arr.length; i++) {",
+				"        if (arr[i] == target) {",
+				"            return i;",
+				"        }",
+				"    }",
+				"    return -1;",
+				"}"
+			],
+			"steps": {
+				"init": [1],
+				"compare": [2, 3],
+				"found": [2, 3, 4],
+				"notFound": [7]
+			}
+		}
+	}
+}

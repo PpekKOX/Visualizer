@@ -40,6 +40,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Sorting     | Merge Sort               | O(n log n)   | O(n)        |
 | Sorting     | Quick Sort               | O(n log n)   | O(log n)    |
 | Sorting     | Heap Sort                | O(n log n)   | O(1)        |
+| Searching   | Linear Search            | O(n)         | O(1)        |
 | Searching   | Binary Search            | O(log n)     | O(1)        |
 | Graph       | Breadth-First Search     | O(V + E)     | O(V)        |
 | Graph       | Depth-First Search       | O(V + E)     | O(V)        |

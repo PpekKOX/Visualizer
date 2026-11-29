@@ -126,13 +126,15 @@ The `variables` of a step always belong to the innermost call.
 
 ### Searching algorithms
 
-Binary Search reuses the bar chart of the sorting algorithms with its own legend (`new BarChart(compact, highlights)`):
-the middle element is amber, the found element is green and `state.range` dims everything outside `low..high`.
+The searching algorithms reuse the bar chart of the sorting algorithms with their own legend
+(`new BarChart(compact, highlights)`): the checked element is amber, the found element is green and `state.range`
+dims the elements that can no longer contain the target. For Binary Search that is everything outside `low..high`,
+for Linear Search every element it has already checked.
 
 Every searching algorithm exports a `SearchingConfig` (e.g. `binarySearchConfig`) with its step generator, the sound
 of each step key, whether it needs a sorted array (`sortedInput`) and the legend label of the checked element
 (`checking`). `createSearchingModule` (`searching/searchingModule.ts`) creates an array of 15 distinct values, sorted
-if the algorithm needs it, and a target that is missing in about a quarter of the runs.
+for Binary Search and in random order for Linear Search, and a target that is missing in about a quarter of the runs.
 
 ### Graph algorithms
 
@@ -237,7 +239,7 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	(see above). For graphs, use `GraphTracer` the same way and export a `GraphAlgorithmConfig`
 	(see `graph/breadthFirstSearch.ts`), for pathfinding `GridTracer` and a `PathfindingConfig`
 	(see `pathfinding/greedyBestFirstSearch.ts`). A searching algorithm exports a `SearchingConfig`
-	(see `searching/binarySearch.ts`).
+	(see `searching/linearSearch.ts`).
 3. **Register** it under its slug in the category's list, e.g. `frontend/src/algorithms/sorting/sortingAlgorithms.ts`,
 	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)` or
 	`createPathfindingModule(config)`.

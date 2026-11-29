@@ -9,7 +9,7 @@
 		"slug": "searchingAlgorithms",
 		"name": "Searching Algorithms",
 		"description": "Algorithms that find a value in a collection, and show how much faster a search gets when the data is sorted.",
-		"algorithms": ["binarysearch"]
+		"algorithms": ["linearsearch", "binarysearch"]
 	},
 	{
 		"slug": "graphAlgorithms",
