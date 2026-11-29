@@ -22,5 +22,11 @@
 		"name": "Pathfinding Algorithms",
 		"description": "Algorithms that find a way from a start to a goal around walls, using a guess of the remaining distance to search in the right direction.",
 		"algorithms": ["greedybestfirstsearch", "astar"]
+	},
+	{
+		"slug": "backtrackingAlgorithms",
+		"name": "Backtracking Algorithms",
+		"description": "Algorithms that build a solution one choice at a time and take back the last choice as soon as it cannot lead to a solution.",
+		"algorithms": ["nqueens"]
 	}
 ]

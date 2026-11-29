@@ -210,6 +210,26 @@ follows the parents back from the goal. Once the path has a cell, every step als
 Every pathfinding algorithm exports a `PathfindingConfig` (e.g. `aStarConfig`) with its step generator, the sound
 of each step key and the name of the number in the cells (`view.score`).
 
+### Backtracking algorithms
+
+N-Queens (`backtracking/nQueens.ts`) runs on a board of a random size from 4 × 4 to 6 × 6 (`randomBoardSize`): 6 × 6
+needs a lot of backtracking, 5 × 5 none at all. `queens[row]` is the column of the queen in that row, and rows and
+columns are numbered from 0 like in the code. Every square that `placeQueen` tries is one step, either `place` or
+`conflict`, and taking a queen back is a `backtrack` step in the call that placed it. The recursion is traced like in
+DFS: the call stack starts with `solveNQueens(n)` and has one `placeQueen(queens, row, n)` per row.
+
+`BoardView` (`backtracking/boardView.ts`) draws the state as a chess board:
+
+| State      | Shown as                                                    |
+| ---------- | ----------------------------------------------------------- |
+| `queens`   | blue queens, all green once `solved` is set                 |
+| `checking` | the square being tried: amber, violet once a queen is on it |
+| `attacker` | red queen and a red dashed line to the square it attacks    |
+| `removed`  | faded queen that was just taken back                        |
+
+`createBoardModule(run, actions)` (`backtracking/boardModule.ts`) wraps a step generator and its sounds in an
+`AlgorithmModule`.
+
 ### Sound
 
 Every time the shown step changes, the page asks the module what the step does (`actionOf(step)`:
@@ -217,7 +237,7 @@ Every time the shown step changes, the page asks the module what the step does (
 The last step plays a short melody instead. Changing the language, pausing or randomizing is silent.
 Sorting derives the action from the step's highlights (`sortAction` in `sorting/sortingModule.ts`), so a new
 sorting algorithm gets sounds without extra work. The other algorithms map their step keys to actions (`actions` in a
-`SearchingConfig`, a `GraphAlgorithmConfig` or a `PathfindingConfig`). The sounds are generated
+`SearchingConfig`, a `GraphAlgorithmConfig` or a `PathfindingConfig`, and `nQueensActions`). The sounds are generated
 with the Web Audio API, the volume and the mute state are saved in `localStorage`.
 
 ### Home page
@@ -248,8 +268,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	(see `pathfinding/greedyBestFirstSearch.ts`). A searching algorithm exports a `SearchingConfig`
 	(see `searching/linearSearch.ts`).
 3. **Register** it under its slug in the category's list, e.g. `frontend/src/algorithms/sorting/sortingAlgorithms.ts`,
-	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)` or
-	`createPathfindingModule(config)`.
+	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)`,
+	`createPathfindingModule(config)` or `createBoardModule(run, actions)`.
 4. Run `npm test`. The tests check that:
 	- every line number in the JSON exists and all languages share the same step keys (backend),
 	- the static export contains the new algorithm and matches the API (`staticApi.test.ts`),
@@ -274,7 +294,7 @@ Create a new folder in `frontend/src/algorithms/` with its own state type, a tra
 class implementing `Visualizer<TState>` (`element` + `render(state)`, with a compact variant for the home
 page). Wrap them in an `AlgorithmModule`
 together with an `actionOf(step)` function for the sounds (see `sorting/sortingModule.ts`,
-`graph/graphModule.ts` or `pathfinding/pathfindingModule.ts`). List the algorithms in a `<category>Algorithms.ts`
+`graph/graphModule.ts`, `pathfinding/pathfindingModule.ts` or `backtracking/boardModule.ts`). List the algorithms in a `<category>Algorithms.ts`
 file that exports `algorithms` (see `sorting/sortingAlgorithms.ts`) and add a loader for it to `registry.ts`, which
 gives the category its own chunk. The page, player, code panel and variables
 panel need no changes.

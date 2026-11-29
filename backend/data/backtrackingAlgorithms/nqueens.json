@@ -1,0 +1,119 @@
+{
+	"name": "N-Queens",
+	"summary": "Places n queens on an n × n chessboard so that no two attack each other, and backtracks whenever a row has no safe square.",
+	"description": [
+		"The N-Queens puzzle asks for n queens on an n × n chessboard that do not attack each other: no two may share a row, a column or a diagonal. Every row can only hold one queen, so the algorithm fills the rows from the top. queens[row] is the column of the queen in that row.",
+		"In every row, placeQueen tries the columns from left to right. isSafe checks the queens in the rows above: if one of them is in the same column or on the same diagonal, the square is attacked and placeQueen moves on to the next column. On a safe square it places a queen and calls itself for the next row. If no square in a row is safe, the call returns false, and the call before it takes its queen back and tries its next column. Undoing the last choice like this is called backtracking, and the call stack shows how deep the search is.",
+		"Backtracking never builds on an attacked square, so it skips huge parts of the search. There are over 4 billion ways to put 8 queens on an 8 × 8 board, but the search finds a solution after checking 876 squares. The worst case still grows like n!. Every run here uses a 4 × 4, 5 × 5 or 6 × 6 board: 6 × 6 needs a lot of backtracking, while 5 × 5 finds a solution without a single step back."
+	],
+	"complexity": { "best": "O(n²)", "average": "O(n!)", "worst": "O(n!)", "space": "O(n)" },
+	"properties": [
+		{ "label": "Technique", "value": "Backtracking" },
+		{ "label": "Solutions on an 8 × 8 board", "value": "92" },
+		{ "label": "Squares checked for the first 8 × 8 solution", "value": "876" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function solveNQueens(n) {",
+				"    const queens = [];",
+				"    return placeQueen(queens, 0, n) ? queens : null;",
+				"}",
+				"",
+				"function placeQueen(queens, row, n) {",
+				"    if (row === n) return true;",
+				"    for (let col = 0; col < n; col++) {",
+				"        if (isSafe(queens, row, col)) {",
+				"            queens.push(col);",
+				"            if (placeQueen(queens, row + 1, n)) return true;",
+				"            queens.pop();",
+				"        }",
+				"    }",
+				"    return false;",
+				"}",
+				"",
+				"function isSafe(queens, row, col) {",
+				"    for (let r = 0; r < row; r++) {",
+				"        if (queens[r] === col || Math.abs(queens[r] - col) === row - r) return false;",
+				"    }",
+				"    return true;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"place": [8, 9, 10, 11],
+				"conflict": [8, 9, 20],
+				"backtrack": [12, 15],
+				"done": [3, 7]
+			}
+		},
+		"python": {
+			"lines": [
+				"def solve_n_queens(n):",
+				"    queens = []",
+				"    return queens if place_queen(queens, 0, n) else None",
+				"",
+				"",
+				"def place_queen(queens, row, n):",
+				"    if row == n:",
+				"        return True",
+				"    for col in range(n):",
+				"        if is_safe(queens, row, col):",
+				"            queens.append(col)",
+				"            if place_queen(queens, row + 1, n):",
+				"                return True",
+				"            queens.pop()",
+				"    return False",
+				"",
+				"",
+				"def is_safe(queens, row, col):",
+				"    for r in range(row):",
+				"        if queens[r] == col or abs(queens[r] - col) == row - r:",
+				"            return False",
+				"    return True"
+			],
+			"steps": {
+				"init": [2, 3],
+				"place": [9, 10, 11, 12],
+				"conflict": [9, 10, 20, 21],
+				"backtrack": [14, 15],
+				"done": [3, 7, 8]
+			},
+			"identifiers": { "solveNQueens": "solve_n_queens", "placeQueen": "place_queen" }
+		},
+		"java": {
+			"lines": [
+				"static List<Integer> solveNQueens(int n) {",
+				"    List<Integer> queens = new ArrayList<>();",
+				"    return placeQueen(queens, 0, n) ? queens : null;",
+				"}",
+				"",
+				"static boolean placeQueen(List<Integer> queens, int row, int n) {",
+				"    if (row == n) return true;",
+				"    for (int col = 0; col < n; col++) {",
+				"        if (isSafe(queens, row, col)) {",
+				"            queens.add(col);",
+				"            if (placeQueen(queens, row + 1, n)) return true;",
+				"            queens.remove(queens.size() - 1);",
+				"        }",
+				"    }",
+				"    return false;",
+				"}",
+				"",
+				"static boolean isSafe(List<Integer> queens, int row, int col) {",
+				"    for (int r = 0; r < row; r++) {",
+				"        if (queens.get(r) == col || Math.abs(queens.get(r) - col) == row - r) return false;",
+				"    }",
+				"    return true;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"place": [8, 9, 10, 11],
+				"conflict": [8, 9, 20],
+				"backtrack": [12, 15],
+				"done": [3, 7]
+			}
+		}
+	}
+}
