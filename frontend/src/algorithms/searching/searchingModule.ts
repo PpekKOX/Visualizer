@@ -6,33 +6,38 @@ import type { AlgorithmModule, StepAction } from "../types";
 const ARRAY_SIZE = 15;
 const MISSING_CHANCE = 0.25;
 const VALUES = Array.from({ length: 95 }, (_, index) => index + 5);
-const HIGHLIGHTS: BarHighlight[] = [
-	{ key: "comparing", label: "Middle", color: "bg-amber-400" },
-	{ key: "sorted", label: "Found", color: "bg-emerald-500" },
-];
 
 export interface SearchInput {
 	array: number[];
 	target: number;
 }
 
-export function randomSearchInput(): SearchInput {
+export interface SearchingConfig {
+	run: (array: number[], target: number) => SortStep[];
+	actions: Record<string, StepAction>;
+	sortedInput: boolean;
+	checking: string;
+}
+
+export function randomSearchInput(sorted: boolean): SearchInput {
 	const [missing, ...values] = shuffled(VALUES).slice(0, ARRAY_SIZE + 1);
-	const array = values.sort((a, b) => a - b);
+	const array = sorted ? values.sort((a, b) => a - b) : values;
 
 	return { array, target: Math.random() < MISSING_CHANCE ? missing : randomItem(array) };
 }
 
-export function createSearchingModule(
-	search: (array: number[], target: number) => SortStep[],
-	actions: Record<string, StepAction>,
-): AlgorithmModule<SortState> {
+export function createSearchingModule({ run, actions, sortedInput, checking }: SearchingConfig): AlgorithmModule<SortState> {
+	const highlights: BarHighlight[] = [
+		{ key: "comparing", label: checking, color: "bg-amber-400" },
+		{ key: "sorted", label: "Found", color: "bg-emerald-500" },
+	];
+
 	return {
 		generateSteps: () => {
-			const { array, target } = randomSearchInput();
-			return search(array, target);
+			const { array, target } = randomSearchInput(sortedInput);
+			return run(array, target);
 		},
-		createVisualizer: (compact) => new BarChart(compact, HIGHLIGHTS),
+		createVisualizer: (compact) => new BarChart(compact, highlights),
 		actionOf: (step) => actions[step.line] ?? "other",
 	};
 }

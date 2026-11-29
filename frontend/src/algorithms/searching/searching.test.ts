@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { binarySearch, binarySearchActions } from "./binarySearch";
+import { binarySearch, binarySearchConfig } from "./binarySearch";
 import { createSearchingModule, randomSearchInput } from "./searchingModule";
 
 const ARRAY = [3, 8, 12, 19, 25, 31, 40, 47, 53, 60, 68, 74, 81, 90, 97];
@@ -8,7 +8,7 @@ const MISSING = [1, 10, 50, 99];
 describe("randomSearchInput", () => {
 	it("returns 15 sorted, distinct values", () => {
 		for (let run = 0; run < 100; run++) {
-			const { array } = randomSearchInput();
+			const { array } = randomSearchInput(true);
 
 			expect(array).toHaveLength(15);
 			expect(new Set(array).size).toBe(15);
@@ -17,7 +17,7 @@ describe("randomSearchInput", () => {
 	});
 
 	it("sometimes looks for a value that is not in the array", () => {
-		const targets = Array.from({ length: 200 }, () => randomSearchInput()).map(({ array, target }) => array.includes(target));
+		const targets = Array.from({ length: 200 }, () => randomSearchInput(true)).map(({ array, target }) => array.includes(target));
 
 		expect(targets).toContain(true);
 		expect(targets).toContain(false);
@@ -61,10 +61,10 @@ describe("binarySearch", () => {
 
 describe("searching module", () => {
 	it("plays a sound for every step key that has one", () => {
-		const module = createSearchingModule(binarySearch, binarySearchActions);
+		const module = createSearchingModule(binarySearchConfig);
 		const steps = Array.from({ length: 50 }, () => module.generateSteps()).flat();
 
-		for (const step of steps) expect(module.actionOf(step)).toBe(binarySearchActions[step.line] ?? "other");
+		for (const step of steps) expect(module.actionOf(step)).toBe(binarySearchConfig.actions[step.line] ?? "other");
 		expect(steps.some((step) => module.actionOf(step) === "select")).toBe(true);
 	});
 });

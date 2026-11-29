@@ -1,12 +1,6 @@
 import type { SortStep } from "../sorting/sortTracer";
-import type { StepAction, Variables } from "../types";
-
-export const binarySearchActions: Record<string, StepAction> = {
-	pickMiddle: "select",
-	found: "compare",
-	goRight: "compare",
-	goLeft: "compare",
-};
+import type { Variables } from "../types";
+import type { SearchingConfig } from "./searchingModule";
 
 export function binarySearch(arr: number[], target: number): SortStep[] {
 	const steps: SortStep[] = [];
@@ -53,3 +47,15 @@ export function binarySearch(arr: number[], target: number): SortStep[] {
 
 	return steps;
 }
+
+export const binarySearchConfig: SearchingConfig = {
+	run: binarySearch,
+	actions: {
+		pickMiddle: "select",
+		found: "compare",
+		goRight: "compare",
+		goLeft: "compare",
+	},
+	sortedInput: true,
+	checking: "Middle",
+};

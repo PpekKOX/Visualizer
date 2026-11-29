@@ -128,8 +128,11 @@ The `variables` of a step always belong to the innermost call.
 
 Binary Search reuses the bar chart of the sorting algorithms with its own legend (`new BarChart(compact, highlights)`):
 the middle element is amber, the found element is green and `state.range` dims everything outside `low..high`.
-`createSearchingModule` (`searching/searchingModule.ts`) creates a sorted array of 15 distinct values and a target,
-which is missing from the array in about a quarter of the runs.
+
+Every searching algorithm exports a `SearchingConfig` (e.g. `binarySearchConfig`) with its step generator, the sound
+of each step key, whether it needs a sorted array (`sortedInput`) and the legend label of the checked element
+(`checking`). `createSearchingModule` (`searching/searchingModule.ts`) creates an array of 15 distinct values, sorted
+if the algorithm needs it, and a target that is missing in about a quarter of the runs.
 
 ### Graph algorithms
 
@@ -204,9 +207,9 @@ Every time the shown step changes, the page asks the module what the step does (
 `compare`, `write`, `select` or `other`) and `Sound` (`frontend/src/sound.ts`) plays the matching effect.
 The last step plays a short melody instead. Changing the language, pausing or randomizing is silent.
 Sorting derives the action from the step's highlights (`sortAction` in `sorting/sortingModule.ts`), so a new
-sorting algorithm gets sounds without extra work. Searching, graph and pathfinding algorithms map their step keys to
-actions (`binarySearchActions`, `actions` in a `GraphAlgorithmConfig` or a `PathfindingConfig`). The sounds are generated with the Web Audio API, the volume
-and the mute state are saved in `localStorage`.
+sorting algorithm gets sounds without extra work. The other algorithms map their step keys to actions (`actions` in a
+`SearchingConfig`, a `GraphAlgorithmConfig` or a `PathfindingConfig`). The sounds are generated
+with the Web Audio API, the volume and the mute state are saved in `localStorage`.
 
 ### Home page
 
@@ -233,9 +236,10 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	exactly where the corresponding code line runs. Recursive algorithms also use `trace.call` / `trace.return`
 	(see above). For graphs, use `GraphTracer` the same way and export a `GraphAlgorithmConfig`
 	(see `graph/breadthFirstSearch.ts`), for pathfinding `GridTracer` and a `PathfindingConfig`
-	(see `pathfinding/greedyBestFirstSearch.ts`).
+	(see `pathfinding/greedyBestFirstSearch.ts`). A searching algorithm exports a `SearchingConfig`
+	(see `searching/binarySearch.ts`).
 3. **Register** it under its slug in the category's list, e.g. `frontend/src/algorithms/sorting/sortingAlgorithms.ts`,
-	with `createSortingModule(sort)`, `createSearchingModule(search, actions)`, `createGraphModule(config)` or
+	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)` or
 	`createPathfindingModule(config)`.
 4. Run `npm test`. The tests check that:
 	- every line number in the JSON exists and all languages share the same step keys (backend),
