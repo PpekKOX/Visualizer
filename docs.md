@@ -249,7 +249,7 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	- every step key the generator emits exists in every language (`registry.test.ts`),
 	- the generator really sorts and only changes the array on write steps (`sorting.test.ts`),
 	- recursive generators keep the call stack and the highlighted range in sync (`sorting.test.ts`),
-	- Binary Search finds every element and never loses the target from its range (`searching.test.ts`),
+	- Binary Search and Linear Search find every element and report missing ones (`searching.test.ts`),
 	- random graphs have the promised shape and every graph algorithm returns a correct result, e.g. Dijkstra the
 		true shortest distances (`graph.test.ts`),
 	- random grids always have a path, A* always finds the shortest one and Greedy best-first search a valid one
