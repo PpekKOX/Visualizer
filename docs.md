@@ -281,7 +281,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 		true shortest distances and Prim and Kruskal a minimum spanning tree, checked against every possible tree
 		(`graph.test.ts`),
 	- random grids always have a path, A* always finds the shortest one and Greedy best-first search a valid one
-		(`pathfinding.test.ts`).
+		(`pathfinding.test.ts`),
+	- N-Queens finds a valid solution for every board size and keeps the call stack in sync (`backtracking.test.ts`).
 
 It is also worth running the code snippets themselves once in each language before adding them.
 
