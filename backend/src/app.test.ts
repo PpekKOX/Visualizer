@@ -30,6 +30,8 @@ describe("API", () => {
 			"depthfirstsearch",
 			"topologicalsort",
 			"dijkstra",
+			"prim",
+			"kruskal",
 		]);
 		expect(response.body[3].slug).toBe("pathfindingAlgorithms");
 		expect(response.body[3].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["greedybestfirstsearch", "astar"]);

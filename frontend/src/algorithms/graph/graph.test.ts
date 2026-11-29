@@ -4,12 +4,15 @@ import { depthFirstSearch, depthFirstSearchConfig } from "./depthFirstSearch";
 import { dijkstra, dijkstraConfig } from "./dijkstra";
 import { createGraphModule } from "./graphModule";
 import type { Graph, GraphStep } from "./graphState";
-import { randomDag, randomUndirectedGraph, randomWeightedGraph } from "./randomGraph";
+import { kruskal, kruskalConfig } from "./kruskal";
+import { prim, primConfig } from "./prim";
+import { randomDag, randomDenseWeightedGraph, randomUndirectedGraph, randomWeightedGraph } from "./randomGraph";
 import { topologicalSort, topologicalSortConfig } from "./topologicalSort";
 
 const dags = Array.from({ length: 200 }, randomDag);
-const undirectedGraphs = Array.from({ length: 200 }, randomUndirectedGraph);
+const undirectedGraphs = Array.from({ length: 200 }, () => randomUndirectedGraph());
 const weightedGraphs = Array.from({ length: 200 }, randomWeightedGraph);
+const denseGraphs = Array.from({ length: 200 }, randomDenseWeightedGraph);
 
 function graphOf(labels: string, edges: string[], directed = true, weights?: number[]): Graph {
 	return {
@@ -38,9 +41,39 @@ function shortestDistances(graph: Graph, start: number): number[] {
 	return dist;
 }
 
+function isConnected(graph: Graph, edges: number[]): boolean {
+	const reached = new Set([0]);
+	for (let round = 0; round < graph.nodes.length; round++) {
+		for (const [a, b] of edges.map((edge) => graph.edges[edge])) {
+			if (reached.has(a) || reached.has(b)) reached.add(a).add(b);
+		}
+	}
+
+	return reached.size === graph.nodes.length;
+}
+
+// Tries every set of V − 1 edges, so it only works for small graphs.
+function minimumSpanningWeight(graph: Graph): number {
+	const size = graph.nodes.length - 1;
+	let best = Infinity;
+
+	function choose(from: number, chosen: number[]): void {
+		if (chosen.length === size) {
+			if (isConnected(graph, chosen)) best = Math.min(best, chosen.reduce((sum, edge) => sum + graph.weights![edge], 0));
+			return;
+		}
+		for (let edge = from; edge < graph.edges.length; edge++) choose(edge + 1, [...chosen, edge]);
+	}
+
+	choose(0, []);
+	return best;
+}
+
+const treeWeight = (graph: Graph, step: GraphStep) => step.state.treeEdges.reduce((sum, edge) => sum + graph.weights![edge], 0);
+
 describe("random graphs", () => {
 	it("use every label once", () => {
-		for (const graph of [...dags, ...undirectedGraphs]) {
+		for (const graph of [...dags, ...undirectedGraphs, ...denseGraphs]) {
 			expect(graph.nodes.map((node) => node.label).sort()).toEqual(["A", "B", "C", "D", "E", "F", "G"]);
 		}
 	});
@@ -65,8 +98,15 @@ describe("random graphs", () => {
 		}
 	});
 
+	it("dense: is connected and has more edges than the default undirected graph", () => {
+		const average = (graphs: Graph[]) => graphs.reduce((sum, graph) => sum + graph.edges.length, 0) / graphs.length;
+
+		for (const graph of denseGraphs) expect(isConnected(graph, graph.edges.map((_, edge) => edge))).toBe(true);
+		expect(average(denseGraphs)).toBeGreaterThan(average(undirectedGraphs));
+	});
+
 	it("weighted: every edge has a weight from 1 to 9", () => {
-		for (const graph of weightedGraphs) {
+		for (const graph of [...weightedGraphs, ...denseGraphs]) {
 			expect(graph.weights).toHaveLength(graph.edges.length);
 			expect(graph.weights!.every((weight) => Number.isInteger(weight) && weight >= 1 && weight <= 9)).toBe(true);
 		}
@@ -217,12 +257,97 @@ describe("dijkstra", () => {
 	});
 });
 
+describe("prim", () => {
+	it("grows the tree along the lightest edge to it, not along the shortest path", () => {
+		const graph = graphOf("ABCD", ["AB", "AC", "BC", "CD"], false, [1, 4, 2, 1]);
+		const last = prim(graph).at(-1)!;
+
+		expect(last.line).toBe("done");
+		expect(last.variables.key).toEqual({ A: 0, B: 1, C: 2, D: 1 });
+		expect(last.state.treeEdges).toEqual([0, 2, 3]);
+		expect(last.message).toContain("total weight of 4");
+	});
+
+	it("finds a minimum spanning tree and adds every node once", () => {
+		for (const graph of denseGraphs.slice(0, 50)) {
+			const steps = prim(graph);
+			const last = steps.at(-1)!;
+
+			expect(count(steps, "addNode")).toBe(graph.nodes.length);
+			expect([...last.state.done].sort()).toEqual(graph.nodes.map((_, index) => index));
+			expect(last.state.treeEdges).toHaveLength(graph.nodes.length - 1);
+			expect(isConnected(graph, last.state.treeEdges)).toBe(true);
+			expect(treeWeight(graph, last)).toBe(minimumSpanningWeight(graph));
+		}
+	});
+
+	it("shows the keys of the variables in the badges", () => {
+		const graph = denseGraphs[0];
+		for (const step of prim(graph)) {
+			const key = step.variables.key as Record<string, number>;
+			expect(graph.nodes.map((node) => (key[node.label] === Infinity ? "∞" : String(key[node.label])))).toEqual(step.state.badges);
+		}
+	});
+});
+
+describe("kruskal", () => {
+	it("tries the lightest edges first and stops once the tree is complete", () => {
+		const graph = graphOf("ABCD", ["AB", "AC", "BC", "CD", "BD"], false, [1, 4, 2, 1, 5]);
+		const steps = kruskal(graph);
+
+		expect(steps.map((step) => step.line)).toEqual(["init", "sortEdges", "checkEdge", "addEdge", "checkEdge", "addEdge", "checkEdge", "addEdge", "done"]);
+		expect(steps.at(-1)!.state.treeEdges).toEqual([0, 3, 2]);
+		expect(steps.at(-1)!.message).toContain("The other 2 edges are not needed");
+	});
+
+	it("skips an edge whose nodes are already connected", () => {
+		const steps = kruskal(graphOf("ABCD", ["AB", "AC", "BC", "CD"], false, [1, 1, 2, 3]));
+		const skipped = steps.find((step) => step.line === "skipEdge")!;
+
+		expect(skipped.variables).toMatchObject({ a: "B", b: "C", rootA: "C", rootB: "C" });
+		expect(steps.at(-1)!.state.removedEdges).toEqual([2]);
+	});
+
+	it("tries the edges from the lightest to the heaviest and finds a minimum spanning tree", () => {
+		for (const graph of denseGraphs.slice(0, 50)) {
+			const steps = kruskal(graph);
+			const last = steps.at(-1)!;
+			const tried = steps.filter((step) => step.line === "checkEdge").map((step) => step.variables.weight as number);
+
+			expect(tried).toEqual([...tried].sort((a, b) => a - b));
+			expect(last.state.treeEdges).toHaveLength(graph.nodes.length - 1);
+			expect(isConnected(graph, last.state.treeEdges)).toBe(true);
+			expect(treeWeight(graph, last)).toBe(minimumSpanningWeight(graph));
+			expect(treeWeight(graph, last)).toBe(treeWeight(graph, prim(graph).at(-1)!));
+		}
+	});
+
+	it("only skips edges whose ends have the same root and shows every root in the badges", () => {
+		const rootOf = (parent: Record<string, string>, node: string): string => (parent[node] === node ? node : rootOf(parent, parent[node]));
+
+		for (const graph of denseGraphs.slice(0, 50)) {
+			for (const step of kruskal(graph)) {
+				const parent = step.variables.parent as Record<string, string>;
+				expect(graph.nodes.map((node) => rootOf(parent, node.label))).toEqual(step.state.badges);
+				if (step.line === "skipEdge") expect(step.variables.rootA).toBe(step.variables.rootB);
+				if (step.line === "addEdge") expect(step.variables.rootA).not.toBe(step.variables.rootB);
+			}
+		}
+	});
+
+	it("always gets a random graph in which an edge would close a cycle", () => {
+		for (let run = 0; run < 50; run++) expect(count(kruskal(kruskalConfig.randomGraph()), "skipEdge")).toBeGreaterThan(0);
+	});
+});
+
 describe("graph modules", () => {
 	it.each([
 		["topologicalSort", topologicalSortConfig],
 		["breadthFirstSearch", breadthFirstSearchConfig],
 		["depthFirstSearch", depthFirstSearchConfig],
 		["dijkstra", dijkstraConfig],
+		["prim", primConfig],
+		["kruskal", kruskalConfig],
 	] as const)("%s: every step key with a sound exists and gets its sound", (_name, config) => {
 		const module = createGraphModule(config);
 		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();
