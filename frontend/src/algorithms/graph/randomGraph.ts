@@ -4,6 +4,7 @@ import type { Graph, GraphNode } from "./graphState";
 const LABELS = ["A", "B", "C", "D", "E", "F", "G"];
 const EDGE_CHANCE = 0.5;
 const EXTRA_EDGE_CHANCE = 0.35;
+const DENSE_EXTRA_EDGE_CHANCE = 0.6;
 const MAX_WEIGHT = 9;
 const LAYOUT = [
 	{ x: 14, y: 14, column: 0 },
@@ -54,7 +55,7 @@ export function randomDag(): Graph {
 
 // A random spanning tree keeps the graph connected and the extra edges add cycles.
 // Every square of four nodes gets only one of its diagonals, so no two edges cross.
-export function randomUndirectedGraph(): Graph {
+export function randomUndirectedGraph(extraEdgeChance = EXTRA_EDGE_CHANCE): Graph {
 	const group = LAYOUT.map((_, index) => index);
 	const tree: [number, number][] = [];
 	const rest: [number, number][] = [];
@@ -71,13 +72,21 @@ export function randomUndirectedGraph(): Graph {
 		tree.push([a, b]);
 	}
 
-	const extra = rest.filter(() => Math.random() < EXTRA_EDGE_CHANCE);
+	const extra = rest.filter(() => Math.random() < extraEdgeChance);
 	if (extra.length === 0) extra.push(randomItem(rest));
 
 	return { nodes: randomNodes(), edges: sortedEdges([...tree, ...extra]), directed: false };
 }
 
-export function randomWeightedGraph(): Graph {
-	const graph = randomUndirectedGraph();
+function withWeights(graph: Graph): Graph {
 	return { ...graph, weights: graph.edges.map(() => 1 + Math.floor(Math.random() * MAX_WEIGHT)) };
+}
+
+export function randomWeightedGraph(): Graph {
+	return withWeights(randomUndirectedGraph());
+}
+
+// More cycles give a minimum spanning tree more edges to choose from.
+export function randomDenseWeightedGraph(): Graph {
+	return withWeights(randomUndirectedGraph(DENSE_EXTRA_EDGE_CHANCE));
 }

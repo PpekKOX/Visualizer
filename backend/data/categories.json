@@ -14,8 +14,8 @@
 	{
 		"slug": "graphAlgorithms",
 		"name": "Graph Algorithms",
-		"description": "Algorithms that work on nodes connected by edges: exploring a graph, putting tasks in an order that respects their dependencies and finding the shortest paths.",
-		"algorithms": ["breadthfirstsearch", "depthfirstsearch", "topologicalsort", "dijkstra"]
+		"description": "Algorithms that work on nodes connected by edges: exploring a graph, putting tasks in an order that respects their dependencies, finding the shortest paths and the cheapest way to connect all nodes.",
+		"algorithms": ["breadthfirstsearch", "depthfirstsearch", "topologicalsort", "dijkstra", "prim", "kruskal"]
 	},
 	{
 		"slug": "pathfindingAlgorithms",

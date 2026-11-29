@@ -95,7 +95,8 @@ The frontend runs the algorithm once and records every step up front. A step is:
 
 - `state` is drawn by the category's visualizer (e.g. the bar chart for sorting).
 - `variables` fill the variables panel. Values that differ from the previous step are highlighted. A value can
-	be a number, a string, a boolean, a list or a map of numbers (like `inDegree` in Topological Sort).
+	be a number, a string, a boolean, a list or a map of numbers or strings (like `inDegree` in Topological Sort
+	or `parent` in Kruskal's algorithm).
 	`Infinity` is shown as `∞` in every language.
 - `line` is a language-independent **step key**. Each language's code in the JSON maps step keys to the
 	1-based line numbers that run during that step:
@@ -146,6 +147,9 @@ fixed layout of four columns:
 - `randomUndirectedGraph()` picks a random spanning tree, so the graph is connected, and adds a few extra edges,
 	so it has cycles (BFS, DFS). Every square of four nodes gets only one of its diagonals, so no edges cross.
 - `randomWeightedGraph()` also gives every edge a weight from 1 to 9 (Dijkstra).
+- `randomDenseWeightedGraph()` does the same with more extra edges, so a minimum spanning tree has more edges to
+	choose from (Prim, Kruskal). Kruskal's config tries again until one of the edges it checks would close a cycle,
+	so every run shows a skipped edge.
 
 The step generators use `GraphTracer` (`graph/graphTracer.ts`), the graph version of `SortTracer`. It gets a
 function that returns the algorithm's own lists (`waiting`, `done` and optional `badges`), and
@@ -161,13 +165,16 @@ call stack of recursive algorithms (DFS).
 | `waiting`      | amber nodes                               | the queue, the call stack, a tentative distance |
 | `done`         | green nodes                               | the order, the visited nodes, a final distance  |
 | `activeEdge`   | red edge and a red badge on its other end | the edge that is being checked                  |
-| `treeEdges`    | green edges                               | the edges that reached a node, shortest paths   |
-| `removedEdges` | faded edges                               | the edges Kahn's algorithm removed              |
-| `badges`       | small number next to every node           | the in-degree, the distance                     |
+| `treeEdges`    | green edges                               | edges that reached a node, spanning trees       |
+| `removedEdges` | faded edges                               | edges Kahn's algorithm removed, Kruskal skipped |
+| `badges`       | small label next to every node            | the in-degree, the distance, the root (Kruskal) |
+
+Without a current node, as in Kruskal's algorithm, both ends of the edge in focus get a red badge.
 
 Every graph algorithm exports a `GraphAlgorithmConfig` (e.g. `dijkstraConfig`) with its step generator, its random
 graph, the sound of each step key and the labels for the legend and for the lists below the graph. The chips in
-those lists have the same colour as their node.
+those lists have the same colour as their node. `view.hideCurrent` leaves the current node out of the legend for
+algorithms that never have one, and an empty `lists` hides the lists.
 
 ### Pathfinding algorithms
 

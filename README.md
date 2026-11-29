@@ -46,6 +46,8 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Graph       | Depth-First Search       | O(V + E)     | O(V)        |
 | Graph       | Topological Sort         | O(V + E)     | O(V)        |
 | Graph       | Dijkstra's Algorithm     | O(V²)        | O(V)        |
+| Graph       | Prim's Algorithm         | O(V²)        | O(V)        |
+| Graph       | Kruskal's Algorithm      | O(E log E)   | O(V + E)    |
 | Pathfinding | Greedy Best-First Search | O(V²)        | O(V)        |
 | Pathfinding | A* Search                | O(V²)        | O(V)        |
 

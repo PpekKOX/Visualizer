@@ -1,0 +1,127 @@
+{
+	"name": "Prim's Algorithm",
+	"summary": "Builds a minimum spanning tree by growing a single tree from a start node, one lightest edge at a time.",
+	"description": [
+		"A minimum spanning tree connects all nodes of a weighted graph with the lowest possible total weight, like the cheapest way to connect a few towns with cables. Prim's algorithm grows it from a start node. In every round it adds the node outside the tree that has the lightest edge to the tree.",
+		"For this it keeps a key for every node: the weight of the lightest edge known so far between the node and the tree, 0 for the start and ∞ for all other nodes at first. After a node joins the tree, its edges can lower the keys of its neighbors outside the tree. The code is almost the same as Dijkstra's algorithm. The only difference is the comparison: Dijkstra compares the distance from the start, dist[node] + weight, Prim only the weight of the edge.",
+		"Like Dijkstra's algorithm, this simple version scans all nodes for the smallest key, so it takes O(V²) time, which is fine for small or dense graphs. With a priority queue it runs in O((V + E) log V). Prim and Kruskal always find a tree with the same total weight, but if some edges have the same weight, they can pick different edges."
+	],
+	"complexity": { "best": "O(V²)", "average": "O(V²)", "worst": "O(V²)", "space": "O(V)" },
+	"properties": [
+		{ "label": "Edge weights", "value": "Any, also negative" },
+		{ "label": "With a priority queue", "value": "O((V + E) log V)" },
+		{ "label": "Difference to Dijkstra", "value": "Compares the edge weight, not the distance" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function prim(graph, start) {",
+				"    const key = {};",
+				"    for (const node in graph) key[node] = Infinity;",
+				"    key[start] = 0;",
+				"    const parent = {};",
+				"    const inTree = new Set();",
+				"",
+				"    while (inTree.size < Object.keys(graph).length) {",
+				"        let node = null;",
+				"        for (const candidate in graph) {",
+				"            if (!inTree.has(candidate) && (node === null || key[candidate] < key[node])) {",
+				"                node = candidate;",
+				"            }",
+				"        }",
+				"        inTree.add(node);",
+				"",
+				"        for (const [neighbor, weight] of Object.entries(graph[node])) {",
+				"            if (!inTree.has(neighbor) && weight < key[neighbor]) {",
+				"                key[neighbor] = weight;",
+				"                parent[neighbor] = node;",
+				"            }",
+				"        }",
+				"    }",
+				"",
+				"    return parent;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3, 4, 5, 6],
+				"pickNode": [8, 9, 10, 11, 12],
+				"addNode": [15],
+				"updateKey": [17, 18, 19, 20],
+				"skipEdge": [17, 18],
+				"done": [25]
+			}
+		},
+		"python": {
+			"lines": [
+				"def prim(graph, start):",
+				"    key = {node: float(\"inf\") for node in graph}",
+				"    key[start] = 0",
+				"    parent = {}",
+				"    in_tree = set()",
+				"",
+				"    while len(in_tree) < len(graph):",
+				"        node = None",
+				"        for candidate in graph:",
+				"            if candidate not in in_tree and (node is None or key[candidate] < key[node]):",
+				"                node = candidate",
+				"        in_tree.add(node)",
+				"",
+				"        for neighbor, weight in graph[node].items():",
+				"            if neighbor not in in_tree and weight < key[neighbor]:",
+				"                key[neighbor] = weight",
+				"                parent[neighbor] = node",
+				"",
+				"    return parent"
+			],
+			"steps": {
+				"init": [2, 3, 4, 5],
+				"pickNode": [7, 8, 9, 10, 11],
+				"addNode": [12],
+				"updateKey": [14, 15, 16, 17],
+				"skipEdge": [14, 15],
+				"done": [19]
+			},
+			"identifiers": { "inTree": "in_tree" }
+		},
+		"java": {
+			"lines": [
+				"static Map<String, String> prim(Map<String, Map<String, Integer>> graph, String start) {",
+				"    Map<String, Double> key = new HashMap<>();",
+				"    for (String node : graph.keySet()) key.put(node, Double.POSITIVE_INFINITY);",
+				"    key.put(start, 0.0);",
+				"    Map<String, String> parent = new HashMap<>();",
+				"    Set<String> inTree = new HashSet<>();",
+				"",
+				"    while (inTree.size() < graph.size()) {",
+				"        String node = null;",
+				"        for (String candidate : graph.keySet()) {",
+				"            if (!inTree.contains(candidate) && (node == null || key.get(candidate) < key.get(node))) {",
+				"                node = candidate;",
+				"            }",
+				"        }",
+				"        inTree.add(node);",
+				"",
+				"        for (Map.Entry<String, Integer> edge : graph.get(node).entrySet()) {",
+				"            String neighbor = edge.getKey();",
+				"            int weight = edge.getValue();",
+				"            if (!inTree.contains(neighbor) && weight < key.get(neighbor)) {",
+				"                key.put(neighbor, (double) weight);",
+				"                parent.put(neighbor, node);",
+				"            }",
+				"        }",
+				"    }",
+				"",
+				"    return parent;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3, 4, 5, 6],
+				"pickNode": [8, 9, 10, 11, 12],
+				"addNode": [15],
+				"updateKey": [17, 18, 19, 20, 21, 22],
+				"skipEdge": [17, 18, 19, 20],
+				"done": [27]
+			}
+		}
+	}
+}

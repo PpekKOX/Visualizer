@@ -30,7 +30,7 @@ export function topologicalSort(graph: Graph): GraphStep[] {
 				"countEdge",
 				`Edge ${label(node)} → ${label(neighbor)}: ${label(neighbor)} depends on ${label(node)}, so its in-degree grows to ${inDegree[neighbor]}.`,
 				{ node: label(node), neighbor: label(neighbor) },
-				{ edge },
+				{ current: node, edge },
 			);
 		}
 	});

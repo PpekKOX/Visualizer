@@ -1,0 +1,121 @@
+{
+	"name": "Kruskal's Algorithm",
+	"summary": "Builds a minimum spanning tree from the lightest edges that do not close a cycle.",
+	"description": [
+		"A minimum spanning tree connects all nodes of a weighted graph with the lowest possible total weight and has no cycles, so it always has one edge less than the graph has nodes. Kruskal's algorithm builds it from the edges alone: it sorts them by weight and goes through them from the lightest to the heaviest.",
+		"An edge is added if its two nodes are not connected yet. If they already are, the edge would close a cycle and is skipped (the faded edges). To check this quickly, Kruskal keeps every group of connected nodes as a tree in a union-find structure. Every node has a parent and find follows the parents up to the root, the letter next to each node. Two nodes are connected exactly when they have the same root, and adding an edge merges their groups by making one root the parent of the other.",
+		"Sorting the edges takes O(E log E) time. This simple find can walk along long chains of parents, so a single find can take O(V) steps in the worst case. Union by rank and path compression keep the trees flat, so that find takes almost constant time and sorting is the slowest part. Kruskal stops as soon as the tree has V − 1 edges."
+	],
+	"complexity": { "best": "O(E log E)", "average": "O(E log E)", "worst": "O(E · V)", "space": "O(V + E)" },
+	"properties": [
+		{ "label": "Edge weights", "value": "Any, also negative" },
+		{ "label": "With union by rank and path compression", "value": "O(E log E)" },
+		{ "label": "Cycle check", "value": "Union-find" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function kruskal(nodes, edges) {",
+				"    const parent = {};",
+				"    for (const node of nodes) parent[node] = node;",
+				"    const sorted = [...edges].sort((x, y) => x[2] - y[2]);",
+				"    const tree = [];",
+				"",
+				"    for (const [a, b, weight] of sorted) {",
+				"        const rootA = find(parent, a);",
+				"        const rootB = find(parent, b);",
+				"        if (rootA === rootB) continue;",
+				"        parent[rootA] = rootB;",
+				"        tree.push([a, b, weight]);",
+				"        if (tree.length === nodes.length - 1) break;",
+				"    }",
+				"    return tree;",
+				"}",
+				"",
+				"function find(parent, node) {",
+				"    while (parent[node] !== node) node = parent[node];",
+				"    return node;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"sortEdges": [4, 5],
+				"checkEdge": [7, 8, 9],
+				"skipEdge": [10],
+				"addEdge": [10, 11, 12],
+				"done": [13, 15]
+			}
+		},
+		"python": {
+			"lines": [
+				"def kruskal(nodes, edges):",
+				"    parent = {node: node for node in nodes}",
+				"    sorted_edges = sorted(edges, key=lambda edge: edge[2])",
+				"    tree = []",
+				"",
+				"    for a, b, weight in sorted_edges:",
+				"        root_a = find(parent, a)",
+				"        root_b = find(parent, b)",
+				"        if root_a == root_b:",
+				"            continue",
+				"        parent[root_a] = root_b",
+				"        tree.append((a, b, weight))",
+				"        if len(tree) == len(nodes) - 1:",
+				"            break",
+				"    return tree",
+				"",
+				"",
+				"def find(parent, node):",
+				"    while parent[node] != node:",
+				"        node = parent[node]",
+				"    return node"
+			],
+			"steps": {
+				"init": [2],
+				"sortEdges": [3, 4],
+				"checkEdge": [6, 7, 8],
+				"skipEdge": [9, 10],
+				"addEdge": [9, 11, 12],
+				"done": [13, 14, 15]
+			},
+			"identifiers": { "rootA": "root_a", "rootB": "root_b" }
+		},
+		"java": {
+			"lines": [
+				"record Edge(String a, String b, int weight) {}",
+				"",
+				"static List<Edge> kruskal(List<String> nodes, List<Edge> edges) {",
+				"    Map<String, String> parent = new HashMap<>();",
+				"    for (String node : nodes) parent.put(node, node);",
+				"    List<Edge> sorted = new ArrayList<>(edges);",
+				"    sorted.sort(Comparator.comparingInt(Edge::weight));",
+				"    List<Edge> tree = new ArrayList<>();",
+				"",
+				"    for (Edge edge : sorted) {",
+				"        String rootA = find(parent, edge.a());",
+				"        String rootB = find(parent, edge.b());",
+				"        if (rootA.equals(rootB)) continue;",
+				"        parent.put(rootA, rootB);",
+				"        tree.add(edge);",
+				"        if (tree.size() == nodes.size() - 1) break;",
+				"    }",
+				"    return tree;",
+				"}",
+				"",
+				"static String find(Map<String, String> parent, String node) {",
+				"    while (!parent.get(node).equals(node)) node = parent.get(node);",
+				"    return node;",
+				"}"
+			],
+			"steps": {
+				"init": [4, 5],
+				"sortEdges": [6, 7, 8],
+				"checkEdge": [10, 11, 12],
+				"skipEdge": [13],
+				"addEdge": [13, 14, 15],
+				"done": [16, 18]
+			},
+			"identifiers": { "a": "edge.a()", "b": "edge.b()", "weight": "edge.weight()" }
+		}
+	}
+}

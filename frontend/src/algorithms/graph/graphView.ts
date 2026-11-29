@@ -4,6 +4,7 @@ import type { Visualizer } from "../types";
 import type { Graph, GraphNode, GraphState } from "./graphState";
 
 export interface GraphViewOptions {
+	hideCurrent?: boolean;
 	waiting?: string;
 	done: string;
 	treeEdge?: string;
@@ -27,12 +28,12 @@ const EDGE_COLORS = {
 	idle: { text: "text-slate-500" },
 };
 
-function legendItems({ waiting, done, treeEdge }: GraphViewOptions): LegendItem[] {
+function legendItems({ hideCurrent, waiting, done, treeEdge }: GraphViewOptions): LegendItem[] {
 	const items: LegendItem[] = [
-		{ label: "Current node", color: NODE_COLORS.current.bg },
 		{ label: done, color: NODE_COLORS.done.bg },
 		{ label: "Edge in focus", color: EDGE_COLORS.active.bg, line: true },
 	];
+	if (!hideCurrent) items.unshift({ label: "Current node", color: NODE_COLORS.current.bg });
 	if (waiting) items.unshift({ label: waiting, color: NODE_COLORS.waiting.bg });
 	if (treeEdge) items.push({ label: treeEdge, color: EDGE_COLORS.tree.bg, line: true });
 
@@ -96,11 +97,8 @@ function nodeStatus(state: GraphState, node: number): NodeStatus {
 	return "idle";
 }
 
-function focusedNeighbor({ graph, activeEdge, current }: GraphState): number | null {
-	if (activeEdge === null) return null;
-	const [from, to] = graph.edges[activeEdge];
-
-	return to === current ? from : to;
+function focusedEnds({ graph, activeEdge, current }: GraphState): number[] {
+	return activeEdge === null ? [] : graph.edges[activeEdge].filter((end) => end !== current);
 }
 
 function chipsHtml(state: GraphState, nodes: number[]): string {
@@ -135,7 +133,7 @@ export class GraphView implements Visualizer<GraphState> {
 		this.element = fromHtml(`
 			<div class="${compact ? "h-full" : ""}">
 				<svg viewBox="${compact ? "6 6 128 44" : "0 0 140 56"}" class="${compact ? "h-full w-full" : "h-56 w-full sm:h-72"}" aria-hidden="true"></svg>
-				<dl class="${compact ? "hidden" : `mt-4 grid gap-2 text-sm ${options.lists.length > 1 ? "sm:grid-cols-2" : ""}`}">
+				<dl class="${compact || options.lists.length === 0 ? "hidden" : `mt-4 grid gap-2 text-sm ${options.lists.length > 1 ? "sm:grid-cols-2" : ""}`}">
 					${options.lists.map(list).join("")}
 				</dl>
 				${compact ? "" : legendHtml(legendItems(options))}
@@ -147,7 +145,7 @@ export class GraphView implements Visualizer<GraphState> {
 	render(state: GraphState): void {
 		if (state.graph !== this.graph) this.draw(state.graph);
 
-		const neighbor = focusedNeighbor(state);
+		const focused = focusedEnds(state);
 
 		this.edges.forEach((edge, index) => {
 			const active = index === state.activeEdge;
@@ -159,7 +157,7 @@ export class GraphView implements Visualizer<GraphState> {
 		this.nodes.forEach((node, index) => {
 			const [circle, , badge] = node.children;
 			const value = state.badges[index];
-			const badgeColor = index === neighbor ? "fill-rose-500 stroke-rose-300" : "fill-slate-800 stroke-slate-500";
+			const badgeColor = focused.includes(index) ? "fill-rose-500 stroke-rose-300" : "fill-slate-800 stroke-slate-500";
 
 			circle.setAttribute("class", `transition-colors duration-200 ${NODE_COLORS[nodeStatus(state, index)].fill}`);
 			badge.setAttribute("class", this.compact || value === undefined ? "hidden" : badgeColor);
