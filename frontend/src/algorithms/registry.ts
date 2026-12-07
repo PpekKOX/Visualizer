@@ -8,6 +8,7 @@ const categories = new Map<string, CategoryLoader>([
 	["graphAlgorithms", () => import("./graph/graphAlgorithms")],
 	["pathfindingAlgorithms", () => import("./pathfinding/pathfindingAlgorithms")],
 	["backtrackingAlgorithms", () => import("./backtracking/backtrackingAlgorithms")],
+	["travelingSalesmanProblem", () => import("./travelingSalesman/tspAlgorithms")],
 ]);
 
 export async function getAlgorithmModule(category: string, slug: string): Promise<AlgorithmModule | undefined> {

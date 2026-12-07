@@ -32,25 +32,28 @@ It is built for visual learners and for anyone who wants to really see an algori
 
 ## Algorithms
 
-| Category     | Algorithm                | Average time | Extra space |
-| ------------ | ------------------------ | ------------ | ----------- |
-| Sorting      | Bubble Sort              | O(n²)        | O(1)        |
-| Sorting      | Selection Sort           | O(n²)        | O(1)        |
-| Sorting      | Insertion Sort           | O(n²)        | O(1)        |
-| Sorting      | Merge Sort               | O(n log n)   | O(n)        |
-| Sorting      | Quick Sort               | O(n log n)   | O(log n)    |
-| Sorting      | Heap Sort                | O(n log n)   | O(1)        |
-| Searching    | Linear Search            | O(n)         | O(1)        |
-| Searching    | Binary Search            | O(log n)     | O(1)        |
-| Graph        | Breadth-First Search     | O(V + E)     | O(V)        |
-| Graph        | Depth-First Search       | O(V + E)     | O(V)        |
-| Graph        | Topological Sort         | O(V + E)     | O(V)        |
-| Graph        | Dijkstra's Algorithm     | O(V²)        | O(V)        |
-| Graph        | Prim's Algorithm         | O(V²)        | O(V)        |
-| Graph        | Kruskal's Algorithm      | O(E log E)   | O(V + E)    |
-| Pathfinding  | Greedy Best-First Search | O(V²)        | O(V)        |
-| Pathfinding  | A* Search                | O(V²)        | O(V)        |
-| Backtracking | N-Queens                 | O(n!)        | O(n)        |
+| Category           | Algorithm                | Average time | Extra space |
+| ------------------ | ------------------------ | ------------ | ----------- |
+| Sorting            | Bubble Sort              | O(n²)        | O(1)        |
+| Sorting            | Selection Sort           | O(n²)        | O(1)        |
+| Sorting            | Insertion Sort           | O(n²)        | O(1)        |
+| Sorting            | Merge Sort               | O(n log n)   | O(n)        |
+| Sorting            | Quick Sort               | O(n log n)   | O(log n)    |
+| Sorting            | Heap Sort                | O(n log n)   | O(1)        |
+| Searching          | Linear Search            | O(n)         | O(1)        |
+| Searching          | Binary Search            | O(log n)     | O(1)        |
+| Graph              | Breadth-First Search     | O(V + E)     | O(V)        |
+| Graph              | Depth-First Search       | O(V + E)     | O(V)        |
+| Graph              | Topological Sort         | O(V + E)     | O(V)        |
+| Graph              | Dijkstra's Algorithm     | O(V²)        | O(V)        |
+| Graph              | Prim's Algorithm         | O(V²)        | O(V)        |
+| Graph              | Kruskal's Algorithm      | O(E log E)   | O(V + E)    |
+| Pathfinding        | Greedy Best-First Search | O(V²)        | O(V)        |
+| Pathfinding        | A* Search                | O(V²)        | O(V)        |
+| Backtracking       | N-Queens                 | O(n!)        | O(n)        |
+| Traveling Salesman | Brute Force              | O(n!)        | O(n)        |
+| Traveling Salesman | Nearest Neighbor         | O(n²)        | O(n)        |
+| Traveling Salesman | 2-opt                    | O(k · n²)    | O(n)        |
 
 More algorithms are planned.
 

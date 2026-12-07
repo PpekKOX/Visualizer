@@ -1,0 +1,97 @@
+{
+	"name": "Nearest Neighbor TSP",
+	"summary": "Builds a tour through all cities by always traveling on to the nearest city that has not been visited yet.",
+	"description": [
+		"The Traveling Salesman Problem asks for the shortest tour that visits every city exactly once and returns to the start. Trying every order takes far too long for more than a few cities, so in practice a heuristic builds a good tour quickly instead. The nearest neighbor heuristic is the simplest one: from the current city, always travel on to the nearest city that has not been visited yet.",
+		"Every round checks the distance to every city that is not on the tour yet and remembers the nearest one in nearest, then adds it to the tour. After the last city, the tour returns to the start. That makes n − 1 rounds of at most n − 1 checks, so O(n²) time.",
+		"It is a greedy algorithm: it never takes a choice back. Early choices can leave far-away cities for the end and make the way back to the start long. With the 8 cities here, the tour is about 13% longer than the shortest one on average, and the shortest one in fewer than 1 in 10 runs. With many cities the gap grows to about 25%. The last step compares the tour with the shortest one, found by trying every order."
+	],
+	"complexity": { "best": "O(n²)", "average": "O(n²)", "worst": "O(n²)", "space": "O(n)" },
+	"properties": [
+		{ "label": "Result", "value": "A good tour, rarely the shortest" },
+		{ "label": "Technique", "value": "Greedy" },
+		{ "label": "Often used as", "value": "Starting tour for 2-opt" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function nearestNeighbor(dist, start) {",
+				"    const cities = Object.keys(dist);",
+				"    const tour = [start];",
+				"    while (tour.length < cities.length) {",
+				"        const city = tour[tour.length - 1];",
+				"        let nearest = null;",
+				"        for (const nextCity of cities) {",
+				"            if (tour.includes(nextCity)) continue;",
+				"            if (nearest === null || dist[city][nextCity] < dist[city][nearest]) {",
+				"                nearest = nextCity;",
+				"            }",
+				"        }",
+				"        tour.push(nearest);",
+				"    }",
+				"    return tour;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"startRound": [4, 5, 6],
+				"closer": [7, 8, 9, 10],
+				"notCloser": [7, 8, 9],
+				"move": [13],
+				"done": [4, 15]
+			}
+		},
+		"python": {
+			"lines": [
+				"def nearest_neighbor(dist, start):",
+				"    tour = [start]",
+				"    while len(tour) < len(dist):",
+				"        city = tour[-1]",
+				"        nearest = None",
+				"        for next_city in dist:",
+				"            if next_city in tour:",
+				"                continue",
+				"            if nearest is None or dist[city][next_city] < dist[city][nearest]:",
+				"                nearest = next_city",
+				"        tour.append(nearest)",
+				"    return tour"
+			],
+			"steps": {
+				"init": [2],
+				"startRound": [3, 4, 5],
+				"closer": [6, 7, 9, 10],
+				"notCloser": [6, 7, 9],
+				"move": [11],
+				"done": [3, 12]
+			},
+			"identifiers": { "nextCity": "next_city" }
+		},
+		"java": {
+			"lines": [
+				"static List<String> nearestNeighbor(Map<String, Map<String, Integer>> dist, String start) {",
+				"    List<String> tour = new ArrayList<>(List.of(start));",
+				"    while (tour.size() < dist.size()) {",
+				"        String city = tour.get(tour.size() - 1);",
+				"        String nearest = null;",
+				"        for (String nextCity : dist.keySet()) {",
+				"            if (tour.contains(nextCity)) continue;",
+				"            if (nearest == null || dist.get(city).get(nextCity) < dist.get(city).get(nearest)) {",
+				"                nearest = nextCity;",
+				"            }",
+				"        }",
+				"        tour.add(nearest);",
+				"    }",
+				"    return tour;",
+				"}"
+			],
+			"steps": {
+				"init": [2],
+				"startRound": [3, 4, 5],
+				"closer": [6, 7, 8, 9],
+				"notCloser": [6, 7, 8],
+				"move": [12],
+				"done": [3, 14]
+			}
+		}
+	}
+}

@@ -1,0 +1,106 @@
+{
+	"name": "2-opt TSP",
+	"summary": "Makes a tour through all cities shorter by replacing two of its edges with two shorter ones, until no pair of edges helps.",
+	"description": [
+		"2-opt is a local search for the Traveling Salesman Problem, the search for the shortest tour that visits every city once and returns to the start. It does not build a tour, it improves an existing one. It takes two edges of the tour, a–b and c–d, and checks whether a–c and b–d would be shorter. Two crossing edges can always be replaced by a shorter pair like this, so 2-opt untangles the tour.",
+		"Reversing the cities from b to c is all it takes: afterwards a leads to c and b to d, and the rest of the tour stays the same. delta is the change in length, the new edges minus the old ones, so only a negative delta makes the tour shorter. Every pass tries all pairs of edges that do not share a city, and the search stops after a pass without a change.",
+		"The result is 2-optimal: no exchange of two edges makes it any shorter. That is often, but not always, the shortest tour. With the 8 cities here, 2-opt finds the shortest tour in about 4 of 5 runs. With many cities, its tours are typically about 5% longer than the shortest one. A pass takes O(n²) time and usually only a few passes are needed. Here 2-opt starts from the cities in alphabetical order, in practice it often starts from a nearest neighbor tour."
+	],
+	"complexity": { "best": "O(n²)", "average": "O(k · n²)", "worst": "O(k · n²)", "space": "O(n)" },
+	"properties": [
+		{ "label": "Result", "value": "No crossings, often the shortest" },
+		{ "label": "Technique", "value": "Local search" },
+		{ "label": "k", "value": "Number of passes, usually small" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function twoOpt(dist, tour) {",
+				"    const n = tour.length;",
+				"    let improved = true;",
+				"    while (improved) {",
+				"        improved = false;",
+				"        for (let i = 0; i < n - 2; i++) {",
+				"            for (let j = i + 2; j < n; j++) {",
+				"                if (i === 0 && j === n - 1) continue;",
+				"                const a = tour[i], b = tour[i + 1];",
+				"                const c = tour[j], d = tour[(j + 1) % n];",
+				"                const delta = dist[a][c] + dist[b][d] - dist[a][b] - dist[c][d];",
+				"                if (delta < 0) {",
+				"                    tour.splice(i + 1, j - i, ...tour.slice(i + 1, j + 1).reverse());",
+				"                    improved = true;",
+				"                }",
+				"            }",
+				"        }",
+				"    }",
+				"    return tour;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"startPass": [4, 5],
+				"check": [7, 9, 10, 11, 12],
+				"reverse": [13, 14],
+				"done": [4, 19]
+			}
+		},
+		"python": {
+			"lines": [
+				"def two_opt(dist, tour):",
+				"    n = len(tour)",
+				"    improved = True",
+				"    while improved:",
+				"        improved = False",
+				"        for i in range(n - 2):",
+				"            for j in range(i + 2, n):",
+				"                if i == 0 and j == n - 1:",
+				"                    continue",
+				"                a, b = tour[i], tour[i + 1]",
+				"                c, d = tour[j], tour[(j + 1) % n]",
+				"                delta = dist[a][c] + dist[b][d] - dist[a][b] - dist[c][d]",
+				"                if delta < 0:",
+				"                    tour[i + 1:j + 1] = reversed(tour[i + 1:j + 1])",
+				"                    improved = True",
+				"    return tour"
+			],
+			"steps": {
+				"init": [2, 3],
+				"startPass": [4, 5],
+				"check": [7, 10, 11, 12, 13],
+				"reverse": [14, 15],
+				"done": [4, 16]
+			}
+		},
+		"java": {
+			"lines": [
+				"static List<String> twoOpt(Map<String, Map<String, Integer>> dist, List<String> tour) {",
+				"    int n = tour.size();",
+				"    boolean improved = true;",
+				"    while (improved) {",
+				"        improved = false;",
+				"        for (int i = 0; i < n - 2; i++) {",
+				"            for (int j = i + 2; j < n; j++) {",
+				"                if (i == 0 && j == n - 1) continue;",
+				"                String a = tour.get(i), b = tour.get(i + 1);",
+				"                String c = tour.get(j), d = tour.get((j + 1) % n);",
+				"                int delta = dist.get(a).get(c) + dist.get(b).get(d) - dist.get(a).get(b) - dist.get(c).get(d);",
+				"                if (delta < 0) {",
+				"                    Collections.reverse(tour.subList(i + 1, j + 1));",
+				"                    improved = true;",
+				"                }",
+				"            }",
+				"        }",
+				"    }",
+				"    return tour;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"startPass": [4, 5],
+				"check": [7, 9, 10, 11, 12],
+				"reverse": [13, 14],
+				"done": [4, 19]
+			}
+		}
+	}
+}

@@ -28,5 +28,11 @@
 		"name": "Backtracking Algorithms",
 		"description": "Algorithms that build a solution one choice at a time and take back the last choice as soon as it cannot lead to a solution.",
 		"algorithms": ["nqueens"]
+	},
+	{
+		"slug": "travelingSalesmanProblem",
+		"name": "Traveling Salesman Problem",
+		"description": "One problem, three approaches: find the shortest tour through all cities by trying every order, build a good tour quickly or make an existing tour shorter.",
+		"algorithms": ["bruteforce", "nearestneighbor", "twoopt"]
 	}
 ]

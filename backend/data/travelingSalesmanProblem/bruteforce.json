@@ -1,0 +1,148 @@
+{
+	"name": "Brute Force TSP",
+	"summary": "Finds the shortest tour through all cities by trying every order, and skips every path that is already longer than the best tour.",
+	"description": [
+		"The Traveling Salesman Problem asks for the shortest tour that visits every city exactly once and returns to the start. From a fixed start city, n cities can be visited in (n − 1)! orders, and no known algorithm finds the shortest tour in polynomial time. Brute force tries the orders one by one, so it always finds the shortest tour, but only for a few cities.",
+		"visit(city, cost) extends the path by one city and calls itself for every city that is not on the path yet. Once all cities are on the path, it adds the way back to the start and compares the total with bestCost, the length of the shortest tour found so far. Then it takes the last city off the path again and tries the next one, so the call stack always matches the path.",
+		"The check newCost >= bestCost cuts off a path as soon as it is not shorter than the best tour, because every tour that starts like it can only be longer. This pruning, called branch and bound, skips large parts of the search, but the worst case still grows like n!. Every run here uses 5 cities, so there are 24 orders. 10 cities already have 362,880 orders, 20 cities over 10¹⁷."
+	],
+	"complexity": { "best": "O(n!)", "average": "O(n!)", "worst": "O(n!)", "space": "O(n)" },
+	"properties": [
+		{ "label": "Result", "value": "Always the shortest tour" },
+		{ "label": "Technique", "value": "Branch and bound" },
+		{ "label": "Orders for 10 cities", "value": "362,880" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function shortestTour(dist, start) {",
+				"    const cities = Object.keys(dist);",
+				"    const path = [start];",
+				"    let bestCost = Infinity;",
+				"    let bestTour = null;",
+				"",
+				"    function visit(city, cost) {",
+				"        if (path.length === cities.length) {",
+				"            const total = cost + dist[city][start];",
+				"            if (total < bestCost) {",
+				"                bestCost = total;",
+				"                bestTour = [...path];",
+				"            }",
+				"            return;",
+				"        }",
+				"        for (const nextCity of cities) {",
+				"            if (path.includes(nextCity)) continue;",
+				"            const newCost = cost + dist[city][nextCity];",
+				"            if (newCost >= bestCost) continue;",
+				"            path.push(nextCity);",
+				"            visit(nextCity, newCost);",
+				"            path.pop();",
+				"        }",
+				"    }",
+				"",
+				"    visit(start, 0);",
+				"    return bestTour;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3, 4, 5, 26],
+				"extend": [16, 17, 18, 19, 20, 21],
+				"prune": [16, 17, 18, 19],
+				"newBest": [8, 9, 10, 11, 12],
+				"worseTour": [8, 9, 10, 14],
+				"backtrack": [22],
+				"done": [27]
+			}
+		},
+		"python": {
+			"lines": [
+				"def shortest_tour(dist, start):",
+				"    path = [start]",
+				"    best_cost = float(\"inf\")",
+				"    best_tour = None",
+				"",
+				"    def visit(city, cost):",
+				"        nonlocal best_cost, best_tour",
+				"        if len(path) == len(dist):",
+				"            total = cost + dist[city][start]",
+				"            if total < best_cost:",
+				"                best_cost = total",
+				"                best_tour = path[:]",
+				"            return",
+				"        for next_city in dist:",
+				"            if next_city in path:",
+				"                continue",
+				"            new_cost = cost + dist[city][next_city]",
+				"            if new_cost >= best_cost:",
+				"                continue",
+				"            path.append(next_city)",
+				"            visit(next_city, new_cost)",
+				"            path.pop()",
+				"",
+				"    visit(start, 0)",
+				"    return best_tour"
+			],
+			"steps": {
+				"init": [2, 3, 4, 24],
+				"extend": [14, 15, 17, 18, 20, 21],
+				"prune": [14, 15, 17, 18, 19],
+				"newBest": [8, 9, 10, 11, 12],
+				"worseTour": [8, 9, 10, 13],
+				"backtrack": [22],
+				"done": [25]
+			},
+			"identifiers": {
+				"shortestTour": "shortest_tour",
+				"nextCity": "next_city",
+				"newCost": "new_cost",
+				"bestCost": "best_cost",
+				"bestTour": "best_tour"
+			}
+		},
+		"java": {
+			"lines": [
+				"static Map<String, Map<String, Integer>> dist;",
+				"static List<String> path;",
+				"static int bestCost;",
+				"static List<String> bestTour;",
+				"",
+				"static List<String> shortestTour(Map<String, Map<String, Integer>> distances, String start) {",
+				"    dist = distances;",
+				"    path = new ArrayList<>(List.of(start));",
+				"    bestCost = Integer.MAX_VALUE;",
+				"    bestTour = null;",
+				"    visit(start, 0);",
+				"    return bestTour;",
+				"}",
+				"",
+				"static void visit(String city, int cost) {",
+				"    if (path.size() == dist.size()) {",
+				"        int total = cost + dist.get(city).get(path.get(0));",
+				"        if (total < bestCost) {",
+				"            bestCost = total;",
+				"            bestTour = new ArrayList<>(path);",
+				"        }",
+				"        return;",
+				"    }",
+				"    for (String nextCity : dist.keySet()) {",
+				"        if (path.contains(nextCity)) continue;",
+				"        int newCost = cost + dist.get(city).get(nextCity);",
+				"        if (newCost >= bestCost) continue;",
+				"        path.add(nextCity);",
+				"        visit(nextCity, newCost);",
+				"        path.remove(path.size() - 1);",
+				"    }",
+				"}"
+			],
+			"steps": {
+				"init": [7, 8, 9, 10, 11],
+				"extend": [24, 25, 26, 27, 28, 29],
+				"prune": [24, 25, 26, 27],
+				"newBest": [16, 17, 18, 19, 20],
+				"worseTour": [16, 17, 18, 22],
+				"backtrack": [30],
+				"done": [12]
+			}
+		}
+	}
+}

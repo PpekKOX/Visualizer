@@ -230,6 +230,43 @@ DFS: the call stack starts with `solveNQueens(n)` and has one `placeQueen(queens
 `createBoardModule(run, actions)` (`backtracking/boardModule.ts`) wraps a step generator and its sounds in an
 `AlgorithmModule`.
 
+### Traveling Salesman Problem
+
+The three TSP algorithms share a map of random cities (`travelingSalesman/cities.ts`). `randomCities(count)` places
+the labels A–H on a 130 × 60 map, at least 20 apart, so that no circles or distances overlap. `distance` is the
+straight-line distance, rounded, and the code examples get all distances as a nested map `dist[a][b]`. Brute force
+uses 5 cities (about 130 steps), Nearest Neighbor and 2-opt use 8 (`cityCount`). `shortestTourLength` tries every
+order. The tests use it as the real shortest length, and so does the last message of Nearest Neighbor and 2-opt
+(`compareWithShortest`).
+
+- Brute force (`bruteForce.ts`) is traced like N-Queens: the call stack starts with `shortestTour(dist, A)` and has one
+	`visit(city, cost)` per city on the path. Every city it tries is an `extend` or a `prune` step, a complete path is
+	`newBest` or `worseTour`, and taking a city off the path again is a `backtrack` step in the call that added it.
+- Nearest Neighbor (`nearestNeighbor.ts`) records the start of every round, every city it compares (`closer` or
+	`notCloser`) and the move to the nearest one.
+- 2-opt (`twoOpt.ts`) starts with the cities in alphabetical order. Every pair of edges is a `check` step, followed by
+	a `reverse` step if `delta` is negative.
+
+`TourTracer` (`travelingSalesman/tourTracer.ts`) records the steps and the call stack. Unlike the other tracers it
+does not read the algorithm's lists: every `record` call gets what to draw, and `TourView` draws it as SVG:
+
+| State      | Shown as                                                                        |
+| ---------- | ------------------------------------------------------------------------------- |
+| `path`     | blue edges and cities, closed into a tour if `closed` is set (2-opt)            |
+| `current`  | violet city                                                                     |
+| `checking` | red edges: the edge to a city being tried, the two edges 2-opt wants to replace |
+| `proposed` | amber dashed edges: the nearest city so far, the two new edges of 2-opt         |
+| `best`     | green dashed tour: the best tour so far (brute force)                           |
+| `finished` | `best` as a solid green tour with green cities: the result                      |
+
+The full view shows the distances on the edges in focus, on a path that is not closed yet and on the final tour.
+It leaves them out on the dashed best tour and on the running tour of 2-opt, where they would cover the ones in
+focus. The compact view shows none.
+
+Every TSP algorithm exports a `TspConfig` (e.g. `twoOptConfig`) with its step generator, the number of cities, the
+sound of each step key and the legend labels (`view`). `createTspModule` (`travelingSalesman/tspModule.ts`) creates
+the random cities for every run.
+
 ### Sound
 
 Every time the shown step changes, the page asks the module what the step does (`actionOf(step)`:
@@ -237,7 +274,7 @@ Every time the shown step changes, the page asks the module what the step does (
 The last step plays a short melody instead. Changing the language, pausing or randomizing is silent.
 Sorting derives the action from the step's highlights (`sortAction` in `sorting/sortingModule.ts`), so a new
 sorting algorithm gets sounds without extra work. The other algorithms map their step keys to actions (`actions` in a
-`SearchingConfig`, a `GraphAlgorithmConfig` or a `PathfindingConfig`, and `nQueensActions`). The sounds are generated
+`SearchingConfig`, a `GraphAlgorithmConfig`, a `PathfindingConfig` or a `TspConfig`, and `nQueensActions`). The sounds are generated
 with the Web Audio API, the volume and the mute state are saved in `localStorage`.
 
 ### Home page
@@ -266,10 +303,11 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	(see above). For graphs, use `GraphTracer` the same way and export a `GraphAlgorithmConfig`
 	(see `graph/breadthFirstSearch.ts`), for pathfinding `GridTracer` and a `PathfindingConfig`
 	(see `pathfinding/greedyBestFirstSearch.ts`). A searching algorithm exports a `SearchingConfig`
-	(see `searching/linearSearch.ts`).
+	(see `searching/linearSearch.ts`), a TSP algorithm uses `TourTracer` and a `TspConfig`
+	(see `travelingSalesman/nearestNeighbor.ts`).
 3. **Register** it under its slug in the category's list, e.g. `frontend/src/algorithms/sorting/sortingAlgorithms.ts`,
 	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)`,
-	`createPathfindingModule(config)` or `createBoardModule(run, actions)`.
+	`createPathfindingModule(config)`, `createBoardModule(run, actions)` or `createTspModule(config)`.
 4. Run `npm test`. The tests check that:
 	- every line number in the JSON exists and all languages share the same step keys (backend),
 	- the static export contains the new algorithm and matches the API (`staticApi.test.ts`),
@@ -295,7 +333,8 @@ Create a new folder in `frontend/src/algorithms/` with its own state type, a tra
 class implementing `Visualizer<TState>` (`element` + `render(state)`, with a compact variant for the home
 page). Wrap them in an `AlgorithmModule`
 together with an `actionOf(step)` function for the sounds (see `sorting/sortingModule.ts`,
-`graph/graphModule.ts`, `pathfinding/pathfindingModule.ts` or `backtracking/boardModule.ts`). List the algorithms in a `<category>Algorithms.ts`
+`graph/graphModule.ts`, `pathfinding/pathfindingModule.ts`, `backtracking/boardModule.ts` or
+`travelingSalesman/tspModule.ts`). List the algorithms in a `<category>Algorithms.ts`
 file that exports `algorithms` (see `sorting/sortingAlgorithms.ts`) and add a loader for it to `registry.ts`, which
 gives the category its own chunk. The page, player, code panel and variables
 panel need no changes.
