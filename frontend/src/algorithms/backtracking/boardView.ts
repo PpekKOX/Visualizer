@@ -5,8 +5,8 @@ import type { BoardState, Square } from "./boardState";
 
 type QueenStatus = "placed" | "current" | "attacker" | "removed" | "solved";
 
-const CELL = 8;
-const AXIS = 5;
+export const CELL = 8;
+export const AXIS = 5;
 const CROWN = "M1.8 6.1 1.3 3 3 4.4 4 2.2 5 4.4 6.7 3 6.2 6.1Z";
 const QUEEN_COLORS: Record<QueenStatus, { fill: string; bg: string }> = {
 	placed: { fill: "fill-sky-500", bg: "bg-sky-500" },
@@ -24,8 +24,8 @@ const LEGEND: LegendItem[] = [
 	{ label: "Solution", color: QUEEN_COLORS.solved.bg },
 ];
 
-const center = (index: number) => index * CELL + CELL / 2;
-const isSquare = (square: Square | null, row: number, col: number) => square?.row === row && square.col === col;
+export const center = (index: number) => index * CELL + CELL / 2;
+export const isSquare = (square: Square | null, row: number, col: number) => square?.row === row && square.col === col;
 
 function queenStatus(state: BoardState, row: number, col: number): QueenStatus | null {
 	if (state.queens[row] !== col) return isSquare(state.removed, row, col) ? "removed" : null;
@@ -35,7 +35,7 @@ function queenStatus(state: BoardState, row: number, col: number): QueenStatus |
 	return isSquare(state.checking, row, col) ? "current" : "placed";
 }
 
-function axisHtml(size: number): string {
+export function axisHtml(size: number): string {
 	const text = (x: number, y: number, value: number) =>
 		`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="fill-slate-500 font-mono text-[3px]">${value}</text>`;
 	const indices = Array.from({ length: size }, (_, index) => index);

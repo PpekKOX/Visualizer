@@ -227,8 +227,24 @@ DFS: the call stack starts with `solveNQueens(n)` and has one `placeQueen(queens
 | `attacker` | red queen and a red dashed line to the square it attacks    |
 | `removed`  | faded queen that was just taken back                        |
 
-`createBoardModule(run, actions)` (`backtracking/boardModule.ts`) wraps a step generator and its sounds in an
-`AlgorithmModule`.
+No-Three-in-Line (`backtracking/noThreeInLine.ts`) runs on a grid of a random size from 3 × 3 to 5 × 5
+(`randomGridSize`), which takes 14 to 110 steps. 6 × 6 would already take almost 3,000. Every row needs exactly two
+points, so the row follows from the number of points, and `placePoint(points, firstCol, n)` places the next one. It
+has the same step keys as N-Queens, with one `placePoint` call per point on the call stack. Two points are needed to
+block a position, so a `conflict` step names the first pair that `isFree` finds.
+
+`PointView` (`backtracking/pointView.ts`) draws the state as a grid, with the points where its lines cross. It shares
+the cell size and the row and column numbers with `BoardView`:
+
+| State      | Shown as                                                                       |
+| ---------- | ------------------------------------------------------------------------------ |
+| `points`   | blue points, all green once `solved` is set                                    |
+| `checking` | the position being tried: amber if it is blocked, violet once a point is on it |
+| `blockers` | two red points and a red line through them to the blocked position             |
+| `removed`  | faded point that was just taken back                                           |
+
+`createBoardModule(run, actions, View)` (`backtracking/boardModule.ts`) wraps a step generator, its sounds and its
+view in an `AlgorithmModule`.
 
 ### Traveling Salesman Problem
 
@@ -274,8 +290,8 @@ Every time the shown step changes, the page asks the module what the step does (
 The last step plays a short melody instead. Changing the language, pausing or randomizing is silent.
 Sorting derives the action from the step's highlights (`sortAction` in `sorting/sortingModule.ts`), so a new
 sorting algorithm gets sounds without extra work. The other algorithms map their step keys to actions (`actions` in a
-`SearchingConfig`, a `GraphAlgorithmConfig`, a `PathfindingConfig` or a `TspConfig`, and `nQueensActions`). The sounds are generated
-with the Web Audio API, the volume and the mute state are saved in `localStorage`.
+`SearchingConfig`, a `GraphAlgorithmConfig`, a `PathfindingConfig` or a `TspConfig`, and the `actions` of `createBoardModule`).
+The sounds are generated with the Web Audio API, the volume and the mute state are saved in `localStorage`.
 
 ### Home page
 
@@ -307,7 +323,7 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	(see `travelingSalesman/nearestNeighbor.ts`).
 3. **Register** it under its slug in the category's list, e.g. `frontend/src/algorithms/sorting/sortingAlgorithms.ts`,
 	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)`,
-	`createPathfindingModule(config)`, `createBoardModule(run, actions)` or `createTspModule(config)`.
+	`createPathfindingModule(config)`, `createBoardModule(run, actions, View)` or `createTspModule(config)`.
 4. Run `npm test`. The tests check that:
 	- every line number in the JSON exists and all languages share the same step keys (backend),
 	- the static export contains the new algorithm and matches the API (`staticApi.test.ts`),

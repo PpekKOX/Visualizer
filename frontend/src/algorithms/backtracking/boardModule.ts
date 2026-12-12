@@ -1,11 +1,13 @@
-import type { AlgorithmModule, StepAction } from "../types";
-import type { BoardState, BoardStep } from "./boardState";
-import { BoardView } from "./boardView";
+import type { AlgorithmModule, Step, StepAction, Visualizer } from "../types";
 
-export function createBoardModule(run: () => BoardStep[], actions: Record<string, StepAction>): AlgorithmModule<BoardState> {
+export function createBoardModule<TState>(
+	run: () => Step<TState>[],
+	actions: Record<string, StepAction>,
+	View: new (compact?: boolean) => Visualizer<TState>,
+): AlgorithmModule<TState> {
 	return {
 		generateSteps: run,
-		createVisualizer: (compact) => new BoardView(compact),
+		createVisualizer: (compact) => new View(compact),
 		actionOf: (step) => actions[step.line] ?? "other",
 	};
 }
