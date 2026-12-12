@@ -243,6 +243,24 @@ the cell size and the row and column numbers with `BoardView`:
 | `blockers` | two red points and a red line through them to the blocked position             |
 | `removed`  | faded point that was just taken back                                           |
 
+Sudoku Solver (`backtracking/sudoku.ts`) solves a random puzzle with 24 empty cells. `randomPuzzle`
+(`backtracking/sudokuPuzzle.ts`) shuffles the digits, rows and columns of a solved board, empties random cells and
+draws again until `countSolutions` finds exactly one solution. `randomSudokuRun` only keeps a run that erases at least
+3 digits and has at most 180 steps: a third of the puzzles need no backtracking at all, others several hundred steps.
+Every digit that `fillCell` tries is one step. A digit that does not fit has its own step key for each rule
+(`rowConflict`, `columnConflict`, `boxConflict`), so that the code panel highlights the check that failed.
+
+`SudokuView` (`backtracking/sudokuView.ts`) also uses the cell size and the numbers of `BoardView`. It shades the row,
+the column and the box of the cell in focus:
+
+| State      | Shown as                                                                        |
+| ---------- | ------------------------------------------------------------------------------- |
+| `puzzle`   | light digits that were given                                                    |
+| `board`    | blue digits for the cells filled in so far, green once `solved` is set          |
+| `checking` | the digit being tried: amber cell if it does not fit, violet once it is written |
+| `conflict` | red cell that already has the same digit                                        |
+| `removed`  | gray cell with the digit that was just erased                                   |
+
 `createBoardModule(run, actions, View)` (`backtracking/boardModule.ts`) wraps a step generator, its sounds and its
 view in an `AlgorithmModule`.
 
