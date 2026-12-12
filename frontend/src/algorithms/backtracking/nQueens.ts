@@ -78,7 +78,7 @@ export function nQueens(n: number): BoardStep[] {
 			const retry = col < n - 1 ? "Try the next column." : `It was in the last column, so row ${row} has no column left to try either.`;
 			record(
 				"backtrack",
-				`No square in row ${row + 1} is safe, so placeQueen returns false. Take the queen in row ${row} back from column ${col}. ${retry}`,
+				`No square in row ${row + 1} leads to a solution, so placeQueen returns false. Take the queen in row ${row} back from column ${col}. ${retry}`,
 				{ row, col },
 				{ removed: square },
 			);
