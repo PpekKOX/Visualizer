@@ -36,7 +36,7 @@ describe("API", () => {
 		expect(response.body[3].slug).toBe("pathfindingAlgorithms");
 		expect(response.body[3].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["greedybestfirstsearch", "astar"]);
 		expect(response.body[4].slug).toBe("backtrackingAlgorithms");
-		expect(response.body[4].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["nqueens"]);
+		expect(response.body[4].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["nqueens", "nothreeinline"]);
 		expect(response.body[5].slug).toBe("travelingSalesmanProblem");
 		expect(response.body[5].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["bruteforce", "nearestneighbor", "twoopt"]);
 	});

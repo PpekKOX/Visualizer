@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createBoardModule } from "./boardModule";
-import type { BoardStep } from "./boardState";
+import { algorithms } from "./backtrackingAlgorithms";
+import type { Square } from "./boardState";
 import { nQueens, nQueensActions, randomBoardSize } from "./nQueens";
+import { inLine, noThreeInLine, noThreeInLineActions, randomGridSize } from "./noThreeInLine";
 
 const SIZES = [1, 4, 5, 6, 7, 8];
 
 const attacks = (queens: number[], row: number, col: number) => queens.some((queenCol, r) => r < row && (queenCol === col || Math.abs(queenCol - col) === row - r));
-const count = (steps: BoardStep[], line: string) => steps.filter((step) => step.line === line).length;
+const count = (steps: { line: string }[], line: string) => steps.filter((step) => step.line === line).length;
+const pairs = (points: Square[]) => points.flatMap((a, i) => points.slice(i + 1).map((b) => [a, b]));
 
 describe("randomBoardSize", () => {
 	it("picks 4, 5 or 6", () => {
@@ -81,13 +83,100 @@ describe("nQueens", () => {
 	});
 });
 
-describe("board module", () => {
-	it("plays a sound for every step key that has one", () => {
-		const module = createBoardModule(() => nQueens(randomBoardSize()), nQueensActions);
+describe("randomGridSize", () => {
+	it("picks 3, 4 or 5", () => {
+		const sizes = new Set(Array.from({ length: 200 }, randomGridSize));
+		expect([...sizes].sort()).toEqual([3, 4, 5]);
+	});
+});
+
+describe("inLine", () => {
+	const a = { row: 0, col: 1 };
+
+	it.each([
+		["a column", { row: 2, col: 1 }, { row: 3, col: 1 }, true],
+		["a row", { row: 0, col: 2 }, { row: 0, col: 4 }, true],
+		["a diagonal", { row: 1, col: 0 }, { row: 2, col: -1 }, true],
+		["a steep line", { row: 2, col: 2 }, { row: 4, col: 3 }, true],
+		["a bend", { row: 2, col: 2 }, { row: 4, col: 4 }, false],
+	])("recognizes %s", (_name, b, c, expected) => {
+		expect(inLine(a, b, c)).toBe(expected);
+	});
+});
+
+describe("noThreeInLine", () => {
+	const sizes = [2, 3, 4, 5, 6];
+
+	it.each(sizes)("places two points in every row of a grid of size %i, no three in line", (n) => {
+		const { line, state } = noThreeInLine(n).at(-1)!;
+
+		expect(line).toBe("done");
+		expect(state.solved).toBe(true);
+		expect(state.points.map((point) => point.row)).toEqual(Array.from({ length: 2 * n }, (_, index) => Math.floor(index / 2)));
+		for (const [a, b] of pairs(state.points)) {
+			expect(state.points.filter((point) => inLine(a, b, point))).toEqual([a, b]);
+		}
+	});
+
+	it.each([
+		[3, 11, 1],
+		[4, 71, 23],
+		[5, 87, 21],
+	])("checks every position once per visit on %i × %i: %i positions, %i points taken back", (n, checked, takenBack) => {
+		const steps = noThreeInLine(n);
+
+		expect(count(steps, "place") + count(steps, "conflict")).toBe(checked);
+		expect(count(steps, "backtrack")).toBe(takenBack);
+		expect(steps.at(-1)!.message).toContain(`checked ${checked} positions and took back ${takenBack} point`);
+	});
+
+	it("only places a point on a free position and names the first two blockers otherwise", () => {
+		for (const n of sizes) {
+			for (const { line, variables, state } of noThreeInLine(n)) {
+				const position = { row: variables.row, col: variables.col } as Square;
+
+				if (line === "place") {
+					expect(state.points.at(-1)).toEqual(position);
+					expect(pairs(state.points.slice(0, -1)).some(([a, b]) => inLine(a, b, position))).toBe(false);
+				}
+				if (line === "conflict") expect(state.blockers).toEqual(pairs(state.points).find(([a, b]) => inLine(a, b, position)));
+				if (line === "backtrack") expect(state.removed).toEqual(position);
+			}
+		}
+	});
+
+	it("has the second blocker between the first one and the checked position, so that one line shows all three", () => {
+		for (const { checking, blockers } of sizes.flatMap((n) => noThreeInLine(n)).map((step) => step.state)) {
+			if (!blockers) continue;
+			const [a, b] = blockers;
+			expect(b.row).toBeGreaterThan(a.row);
+			expect(b.row).toBeLessThan(checking!.row);
+		}
+	});
+
+	it("keeps one placePoint call per point on the call stack", () => {
+		for (const { line, variables, callStack, state } of noThreeInLine(5).slice(1, -1)) {
+			const points = line === "place" ? state.points.slice(0, -1) : state.points;
+			const firstCols = [0, ...points.map((point, index) => (index % 2 === 0 ? point.col + 1 : 0))];
+
+			expect(callStack).toEqual([{ name: "noThreeInLine", args: [5] }, ...firstCols.map((firstCol) => ({ name: "placePoint", args: ["points", firstCol, 5] }))]);
+			expect(variables.row).toBe(Math.floor(points.length / 2));
+			expect(variables.points).toEqual(state.points.map(({ row, col }) => `(${row}, ${col})`));
+		}
+		expect(noThreeInLine(5).at(-1)!.callStack).toEqual([{ name: "noThreeInLine", args: [5] }]);
+	});
+});
+
+describe("board modules", () => {
+	it.each([
+		["nqueens", nQueensActions],
+		["nothreeinline", noThreeInLineActions],
+	])("%s: plays a sound for every step key that has one", (slug, actions) => {
+		const module = algorithms.get(slug)!;
 		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();
 		const lines = new Set(steps.map((step) => step.line));
 
-		expect(Object.keys(nQueensActions).every((line) => lines.has(line))).toBe(true);
-		for (const step of steps) expect(module.actionOf(step)).toBe(nQueensActions[step.line] ?? "other");
+		expect(Object.keys(actions).every((line) => lines.has(line))).toBe(true);
+		for (const step of steps) expect(module.actionOf(step)).toBe(actions[step.line] ?? "other");
 	});
 });

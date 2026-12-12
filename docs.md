@@ -336,7 +336,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 		(`graph.test.ts`),
 	- random grids always have a path, A* always finds the shortest one and Greedy best-first search a valid one
 		(`pathfinding.test.ts`),
-	- N-Queens finds a valid solution for every board size and keeps the call stack in sync (`backtracking.test.ts`),
+	- N-Queens and No-Three-in-Line find a valid solution for every size and keep the call stack in sync
+		(`backtracking.test.ts`),
 	- brute force finds the shortest tour, Nearest Neighbor always travels to the nearest city and 2-opt ends with a
 		tour that no exchange of two edges makes shorter (`tsp.test.ts`).
 
