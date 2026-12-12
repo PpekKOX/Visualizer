@@ -356,6 +356,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 		(`pathfinding.test.ts`),
 	- N-Queens and No-Three-in-Line find a valid solution for every size and keep the call stack in sync
 		(`backtracking.test.ts`),
+	- random Sudoku puzzles have exactly one solution, and the solver finds it without changing a given digit
+		(`sudoku.test.ts`),
 	- brute force finds the shortest tour, Nearest Neighbor always travels to the nearest city and 2-opt ends with a
 		tour that no exchange of two edges makes shorter (`tsp.test.ts`).
 

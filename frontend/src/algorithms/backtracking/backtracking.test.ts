@@ -3,6 +3,7 @@ import { algorithms } from "./backtrackingAlgorithms";
 import type { Square } from "./boardState";
 import { nQueens, nQueensActions, randomBoardSize } from "./nQueens";
 import { inLine, noThreeInLine, noThreeInLineActions, randomGridSize } from "./noThreeInLine";
+import { sudokuActions } from "./sudoku";
 
 const SIZES = [1, 4, 5, 6, 7, 8];
 
@@ -171,6 +172,7 @@ describe("board modules", () => {
 	it.each([
 		["nqueens", nQueensActions],
 		["nothreeinline", noThreeInLineActions],
+		["sudokusolver", sudokuActions],
 	])("%s: plays a sound for every step key that has one", (slug, actions) => {
 		const module = algorithms.get(slug)!;
 		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();
