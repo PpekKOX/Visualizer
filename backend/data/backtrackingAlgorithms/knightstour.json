@@ -1,0 +1,133 @@
+{
+	"name": "Knight's Tour",
+	"summary": "Moves a knight across the board so that it visits every square exactly once, and takes back its last jump whenever it gets stuck.",
+	"description": [
+		"A knight moves in an L shape: two squares in one direction and one to the side. A knight's tour is a path of such moves that visits every square of the board exactly once. Leonhard Euler wrote about it in 1759, and much older tours are known. Not every board has one: there is none on 3 × 3 or 4 × 4, but 1,728 on 5 × 5.",
+		"knightsTour numbers the squares in the order the knight visits them, starting with 1. jump(board, row, col, move) tries the 8 moves clockwise, and isFree rejects a square outside the board or one that already has a number. On a free square, jump writes move into it and calls itself for the next move. If no move leads to a tour, the call returns false, and the call before it clears its square and tries its next move. Once move is larger than the number of squares, every square has a number and every call returns true.",
+		"Each square has up to 8 moves, so the search can grow like 8ⁿ for n squares, and the move order decides almost everything. From the corner of a 5 × 5 board, this order finds a tour in 252 steps, but from the center it takes about 89,000, and on 6 × 6 already about 49,000 from the corner. That is why every run here uses one of the few boards and start squares that finish in under 260 steps. Warnsdorff's rule, which always jumps to the square with the fewest onward moves, avoids most of this search."
+	],
+	"complexity": { "best": "O(n)", "average": "O(8ⁿ)", "worst": "O(8ⁿ)", "space": "O(n)" },
+	"properties": [
+		{ "label": "Technique", "value": "Backtracking" },
+		{ "label": "n", "value": "Squares on the board" },
+		{ "label": "Tours on a 5 × 5 board", "value": "1,728" },
+		{ "label": "Tours on an 8 × 8 board", "value": "≈ 1.96 × 10¹⁶" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"const MOVES = [[-2, 1], [-1, 2], [1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1]];",
+				"",
+				"function knightsTour(rows, cols, startRow, startCol) {",
+				"    const board = Array.from({ length: rows }, () => Array(cols).fill(0));",
+				"    board[startRow][startCol] = 1;",
+				"    return jump(board, startRow, startCol, 2) ? board : null;",
+				"}",
+				"",
+				"function jump(board, row, col, move) {",
+				"    if (move > board.length * board[0].length) return true;",
+				"    for (const [dr, dc] of MOVES) {",
+				"        const r = row + dr;",
+				"        const c = col + dc;",
+				"        if (isFree(board, r, c)) {",
+				"            board[r][c] = move;",
+				"            if (jump(board, r, c, move + 1)) return true;",
+				"            board[r][c] = 0;",
+				"        }",
+				"    }",
+				"    return false;",
+				"}",
+				"",
+				"function isFree(board, r, c) {",
+				"    if (r < 0 || r >= board.length || c < 0 || c >= board[0].length) return false;",
+				"    return board[r][c] === 0;",
+				"}"
+			],
+			"steps": {
+				"init": [4, 5, 6],
+				"jump": [11, 12, 13, 14, 15, 16],
+				"outside": [11, 12, 13, 14, 24],
+				"visited": [11, 12, 13, 14, 25],
+				"backtrack": [17, 20],
+				"done": [6, 10]
+			}
+		},
+		"python": {
+			"lines": [
+				"MOVES = [(-2, 1), (-1, 2), (1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1)]",
+				"",
+				"",
+				"def knights_tour(rows, cols, start_row, start_col):",
+				"    board = [[0] * cols for _ in range(rows)]",
+				"    board[start_row][start_col] = 1",
+				"    return board if jump(board, start_row, start_col, 2) else None",
+				"",
+				"",
+				"def jump(board, row, col, move):",
+				"    if move > len(board) * len(board[0]):",
+				"        return True",
+				"    for dr, dc in MOVES:",
+				"        r, c = row + dr, col + dc",
+				"        if is_free(board, r, c):",
+				"            board[r][c] = move",
+				"            if jump(board, r, c, move + 1):",
+				"                return True",
+				"            board[r][c] = 0",
+				"    return False",
+				"",
+				"",
+				"def is_free(board, r, c):",
+				"    if r < 0 or r >= len(board) or c < 0 or c >= len(board[0]):",
+				"        return False",
+				"    return board[r][c] == 0"
+			],
+			"steps": {
+				"init": [5, 6, 7],
+				"jump": [13, 14, 15, 16, 17],
+				"outside": [13, 14, 15, 24, 25],
+				"visited": [13, 14, 15, 26],
+				"backtrack": [19, 20],
+				"done": [7, 11, 12]
+			},
+			"identifiers": { "knightsTour": "knights_tour" }
+		},
+		"java": {
+			"lines": [
+				"static final int[][] MOVES = {{-2, 1}, {-1, 2}, {1, 2}, {2, 1}, {2, -1}, {1, -2}, {-1, -2}, {-2, -1}};",
+				"",
+				"static int[][] knightsTour(int rows, int cols, int startRow, int startCol) {",
+				"    int[][] board = new int[rows][cols];",
+				"    board[startRow][startCol] = 1;",
+				"    return jump(board, startRow, startCol, 2) ? board : null;",
+				"}",
+				"",
+				"static boolean jump(int[][] board, int row, int col, int move) {",
+				"    if (move > board.length * board[0].length) return true;",
+				"    for (int[] d : MOVES) {",
+				"        int r = row + d[0];",
+				"        int c = col + d[1];",
+				"        if (isFree(board, r, c)) {",
+				"            board[r][c] = move;",
+				"            if (jump(board, r, c, move + 1)) return true;",
+				"            board[r][c] = 0;",
+				"        }",
+				"    }",
+				"    return false;",
+				"}",
+				"",
+				"static boolean isFree(int[][] board, int r, int c) {",
+				"    if (r < 0 || r >= board.length || c < 0 || c >= board[0].length) return false;",
+				"    return board[r][c] == 0;",
+				"}"
+			],
+			"steps": {
+				"init": [4, 5, 6],
+				"jump": [11, 12, 13, 14, 15, 16],
+				"outside": [11, 12, 13, 14, 24],
+				"visited": [11, 12, 13, 14, 25],
+				"backtrack": [17, 20],
+				"done": [6, 10]
+			}
+		}
+	}
+}

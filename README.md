@@ -53,6 +53,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Backtracking       | N-Queens                 | O(n!)        | O(n)        |
 | Backtracking       | No-Three-in-Line         | O(n²ⁿ)       | O(n)        |
 | Backtracking       | Sudoku Solver            | O(9ⁿ)        | O(n)        |
+| Backtracking       | Knight's Tour            | O(8ⁿ)        | O(n)        |
 | Traveling Salesman | Brute Force              | O(n!)        | O(n)        |
 | Traveling Salesman | Nearest Neighbor         | O(n²)        | O(n)        |
 | Traveling Salesman | 2-opt                    | O(k · n²)    | O(n)        |

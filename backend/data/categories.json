@@ -27,7 +27,7 @@
 		"slug": "backtrackingAlgorithms",
 		"name": "Backtracking Algorithms",
 		"description": "Algorithms that build a solution one choice at a time and take back the last choice as soon as it cannot lead to a solution.",
-		"algorithms": ["nqueens", "nothreeinline", "sudokusolver"]
+		"algorithms": ["nqueens", "nothreeinline", "sudokusolver", "knightstour"]
 	},
 	{
 		"slug": "travelingSalesmanProblem",

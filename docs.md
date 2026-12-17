@@ -261,6 +261,21 @@ the column and the box of the cell in focus:
 | `conflict` | red cell that already has the same digit                                        |
 | `removed`  | gray cell with the digit that was just erased                                   |
 
+Knight's Tour (`backtracking/knightsTour.ts`) runs on one of four boards (`randomKnightBoard`): 3 × 4, 3 × 7, 4 × 5
+or 5 × 5, each with its own start square. On every other board and start square up to 6 × 12, plain backtracking
+either finds no tour within 260 steps or finds one without taking back a single jump. Every move that `jump` tries is
+one step: `outside`, `visited` or `jump`. The call stack has one `jump(board, row, col, move)` per numbered square.
+
+`KnightView` (`backtracking/knightView.ts`) leaves two squares of room around the board, so that a move outside the
+board can be drawn where it would land:
+
+| State      | Shown as                                                                                |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `board`    | the number of the move on every visited square, all green once `solved` is set          |
+| `knight`   | violet square the knight stands on                                                      |
+| `move`     | the move being tried: amber square visited already, red dashed square outside the board |
+| `removed`  | gray square with the number that was just taken back                                    |
+
 `createBoardModule(run, actions, View)` (`backtracking/boardModule.ts`) wraps a step generator, its sounds and its
 view in an `AlgorithmModule`.
 
