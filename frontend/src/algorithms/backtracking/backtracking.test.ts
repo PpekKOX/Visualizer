@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { algorithms } from "./backtrackingAlgorithms";
 import type { Square } from "./boardState";
+import { knightsTourActions } from "./knightsTour";
 import { nQueens, nQueensActions, randomBoardSize } from "./nQueens";
 import { inLine, noThreeInLine, noThreeInLineActions, randomGridSize } from "./noThreeInLine";
 import { sudokuActions } from "./sudoku";
@@ -173,6 +174,7 @@ describe("board modules", () => {
 		["nqueens", nQueensActions],
 		["nothreeinline", noThreeInLineActions],
 		["sudokusolver", sudokuActions],
+		["knightstour", knightsTourActions],
 	])("%s: plays a sound for every step key that has one", (slug, actions) => {
 		const module = algorithms.get(slug)!;
 		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();

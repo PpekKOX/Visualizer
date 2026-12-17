@@ -373,6 +373,7 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 		(`backtracking.test.ts`),
 	- random Sudoku puzzles have exactly one solution, and the solver finds it without changing a given digit
 		(`sudoku.test.ts`),
+	- Knight's Tour visits every square exactly once with knight moves on every board (`knightsTour.test.ts`),
 	- brute force finds the shortest tour, Nearest Neighbor always travels to the nearest city and 2-opt ends with a
 		tour that no exchange of two edges makes shorter (`tsp.test.ts`).
 
