@@ -17,6 +17,7 @@ describe("API", () => {
 			"bubblesort",
 			"selectionsort",
 			"insertionsort",
+			"shellsort",
 			"mergesort",
 			"quicksort",
 			"heapsort",
