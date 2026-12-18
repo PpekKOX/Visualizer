@@ -375,7 +375,9 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 		(`sudoku.test.ts`),
 	- Knight's Tour visits every square exactly once with knight moves on every board (`knightsTour.test.ts`),
 	- brute force finds the shortest tour, Nearest Neighbor always travels to the nearest city and 2-opt ends with a
-		tour that no exchange of two edges makes shorter (`tsp.test.ts`).
+		tour that no exchange of two edges makes shorter (`tsp.test.ts`),
+	- random bin packing items always fit into a bin and `fewestBins` agrees with trying every split of the items
+		(`binPacking.test.ts`).
 
 It is also worth running the code snippets themselves once in each language before adding them.
 
