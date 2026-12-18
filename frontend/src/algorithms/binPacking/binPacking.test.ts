@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createBinPackingModule } from "./binPackingModule";
 import type { BinState, BinStep } from "./binState";
+import { fillsEarlierBin, firstFit, firstFitConfig } from "./firstFit";
 import { CAPACITY, fewestBins, ITEM_COUNT, MAX_ITEM, MIN_ITEM, randomItems } from "./items";
 import { nextFit, nextFitConfig } from "./nextFit";
 
@@ -31,6 +32,29 @@ function fewestBinsSlowly(items: number[]): number {
 	})(0);
 
 	return fewest;
+}
+
+// free in the variables must match the bins that are drawn.
+function expectFreeMatchesBins(step: BinStep): void {
+	expect(step.variables.free).toEqual(step.state.bins.map((bin) => CAPACITY - load(step.state, bin)));
+}
+
+// Checks every item: the bins it tries in order, the bin it lands in and the steps in between.
+function expectFirstFit(steps: BinStep[]): void {
+	steps.forEach((step, index) => {
+		if (step.line !== "nextItem") return;
+
+		const { item } = step.variables as Record<string, number>;
+		const free = step.variables.free as number[];
+		const target = free.findIndex((room) => item <= room);
+		const bin = target === -1 ? free.length : target;
+		const lines = steps.slice(index + 1, index + bin + 3).map((next) => next.line);
+
+		expect(lines).toEqual([...Array(bin).fill("noRoom"), target === -1 ? "openBin" : "fits", "place"]);
+		steps.slice(index + 1, index + bin + 1).forEach((next, tried) => expect(next.state.bin).toBe(tried));
+		expect(steps[index + bin + 2].state.bins[bin].at(-1)).toBe(step.state.current);
+		expect(steps[index + bin + 2].variables.i).toBe(bin);
+	});
 }
 
 function expectValidPacking(state: BinState): void {
@@ -131,8 +155,62 @@ describe("nextFit", () => {
 	});
 });
 
+describe("firstFit", () => {
+	it("packs every item into the first bin with enough room", () => {
+		for (const items of itemLists) {
+			const steps = firstFit(items);
+			const last = steps.at(-1)!;
+
+			expect(last.line).toBe("done");
+			expect(last.state.finished).toBe(true);
+			expectValidPacking(last.state);
+			expectFirstFit(steps);
+			expect(count(steps, "nextItem")).toBe(items.length);
+			expect((last.variables.free as number[]).length).toBe(last.state.bins.length);
+			for (const step of steps) {
+				expectFreeMatchesBins(step);
+				expect(step.state.closed).toBe(0);
+				expect(step.state.total).toBe(last.state.bins.length);
+			}
+		}
+	});
+
+	it("follows the code step by step", () => {
+		const steps = firstFit([4, 7, 2]);
+
+		expect(steps.map((step) => step.line)).toEqual(["init", "nextItem", "openBin", "place", "nextItem", "noRoom", "openBin", "place", "nextItem", "fits", "place", "done"]);
+		expect(steps[5].variables).toEqual({ item: 7, i: 1, free: [6] });
+		expect(steps[9].variables).toEqual({ item: 2, i: 0, free: [6, 3] });
+		expect(steps.at(-1)!.state.bins).toEqual([[0, 2], [1]]);
+	});
+
+	it("never needs more bins than Next Fit or more than 1.7 · OPT", () => {
+		for (const items of itemLists) {
+			const bins = firstFit(items).at(-1)!.state.bins.length;
+
+			expect(bins).toBeLessThanOrEqual(nextFit(items).at(-1)!.state.bins.length);
+			expect(bins).toBeLessThanOrEqual(Math.floor(1.7 * fewestBins(items)));
+		}
+
+		const last = firstFit([6, 5, 6, 5]).at(-1)!;
+		expect(last.state.bins).toEqual([[0], [1, 3], [2]]);
+		expect(last.message).toContain("returns free.length = 3. Trying every packing shows that this is also the fewest possible");
+	});
+
+	it("gets items that put at least one into an earlier bin", () => {
+		const module = createBinPackingModule(firstFitConfig);
+
+		for (let run = 0; run < 50; run++) expect(module.generateSteps().some(fillsEarlierBin)).toBe(true);
+		expect(firstFit([4, 7, 2]).some(fillsEarlierBin)).toBe(true);
+		expect(firstFit([4, 7, 8]).some(fillsEarlierBin)).toBe(false);
+	});
+});
+
 describe("bin packing modules", () => {
-	it.each([["nextFit", nextFitConfig]] as const)("%s: every step key with a sound exists and gets its sound", (_name, config) => {
+	it.each([
+		["nextFit", nextFitConfig],
+		["firstFit", firstFitConfig],
+	] as const)("%s: every step key with a sound exists and gets its sound", (_name, config) => {
 		const module = createBinPackingModule(config);
 		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();
 		const lines = new Set(steps.map((step) => step.line));

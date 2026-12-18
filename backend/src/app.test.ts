@@ -40,7 +40,7 @@ describe("API", () => {
 		expect(response.body[5].slug).toBe("travelingSalesmanProblem");
 		expect(response.body[5].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["bruteforce", "nearestneighbor", "twoopt"]);
 		expect(response.body[6].slug).toBe("binPacking");
-		expect(response.body[6].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["nextfit"]);
+		expect(response.body[6].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["nextfit", "firstfit"]);
 	});
 
 	it("returns algorithm details", async () => {
