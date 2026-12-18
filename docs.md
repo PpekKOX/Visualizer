@@ -399,7 +399,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	- every line number in the JSON exists and all languages share the same step keys (backend),
 	- the static export contains the new algorithm and matches the API (`staticApi.test.ts`),
 	- every step key the generator emits exists in every language (`registry.test.ts`),
-	- the generator really sorts and only changes the array on write steps (`sorting.test.ts`),
+	- the generator really sorts and only changes the array on write steps (`sorting.test.ts`), Shell Sort halves its
+		gap down to 1 and shifts by the gap,
 	- recursive generators keep the call stack and the highlighted range in sync (`sorting.test.ts`),
 	- Binary Search and Linear Search find every element and report missing ones (`searching.test.ts`),
 	- random graphs have the promised shape and every graph algorithm returns a correct result, e.g. Dijkstra the

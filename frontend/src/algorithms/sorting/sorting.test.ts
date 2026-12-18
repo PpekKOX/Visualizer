@@ -5,6 +5,7 @@ import { insertionSort } from "./insertionSort";
 import { mergeSort } from "./mergeSort";
 import { quickSort } from "./quickSort";
 import { selectionSort } from "./selectionSort";
+import { shellSort } from "./shellSort";
 import { sortAction } from "./sortingModule";
 
 const WRITE_STEPS = new Set(["swap", "shift", "insert", "takeLeft", "takeRight", "copyLeft", "copyRight", "placePivot", "extract"]);
@@ -15,6 +16,7 @@ describe.each([
 	["bubbleSort", bubbleSort],
 	["selectionSort", selectionSort],
 	["insertionSort", insertionSort],
+	["shellSort", shellSort],
 	["mergeSort", mergeSort],
 	["quickSort", quickSort],
 	["heapSort", heapSort],
@@ -107,6 +109,25 @@ describe("algorithm specific behaviour", () => {
 		for (const step of steps.filter((current) => current.callStack!.at(-1)!.name === "heapify")) {
 			expect(step.state.range).toEqual([0, Number(step.callStack!.at(-1)!.args[1]) - 1]);
 		}
+	});
+
+	it("shell sort halves the gap from n / 2 down to 1", () => {
+		const gaps = shellSort([9, 3, 7, 1, 5, 8, 2, 6, 4, 0])
+			.filter((step) => step.line === "firstGap" || step.line === "nextGap")
+			.map((step) => step.variables.gap);
+
+		expect(gaps).toEqual([5, 2, 1]);
+	});
+
+	it("shell sort shifts every element by the current gap", () => {
+		const steps = shellSort([9, 3, 7, 1, 5, 8, 2, 6, 4, 0]);
+
+		steps.forEach((step, index) => {
+			if (step.line !== "shift") return;
+			const target = step.state.swapping[0];
+			const gap = Number(step.variables.gap);
+			expect(step.state.array[target]).toBe(steps[index - 1].state.array[target - gap]);
+		});
 	});
 
 	it("quick sort puts every pivot into its final position", () => {
