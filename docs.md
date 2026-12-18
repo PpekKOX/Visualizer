@@ -125,6 +125,14 @@ and `trace.return()`. Each recorded step then also carries:
 
 The `variables` of a step always belong to the innermost call.
 
+### Counting Sort
+
+Counting Sort does not compare elements, so the bar chart also shows its `count` list: `new SortTracer(arr, count)`
+copies `count` into `state.counts` at every step, and the `bucket` highlight (`state.bucket`) marks the slot the step
+works on. The bar chart draws a row of cells under the bars for it (full view only). The slot takes the colour of the
+step: violet while an element is counted, rose while a value is written back, amber for a check. The bars are scaled
+to the largest possible value (`counts.length - 1`), so they do not change size while the array is overwritten.
+
 ### Searching algorithms
 
 The searching algorithms reuse the bar chart of the sorting algorithms with their own legend

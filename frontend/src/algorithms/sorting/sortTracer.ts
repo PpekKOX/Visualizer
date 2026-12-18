@@ -9,6 +9,9 @@ export interface SortState {
 	marked: number[];
 	sorted: number[];
 	range: Range | null;
+	// Counting Sort: the count list and the slot in focus.
+	counts?: number[];
+	bucket?: number | null;
 }
 
 export type SortStep = Step<SortState>;
@@ -23,7 +26,10 @@ export class SortTracer {
 	private readonly sorted = new Set<number>();
 	private readonly frames: Frame[] = [];
 
-	constructor(private readonly array: number[]) {}
+	constructor(
+		private readonly array: number[],
+		private readonly counts?: number[],
+	) {}
 
 	get depth(): number {
 		return this.frames.length;
@@ -49,7 +55,7 @@ export class SortTracer {
 		line: string,
 		message: string,
 		variables: Variables,
-		highlights: Partial<Record<"comparing" | "swapping" | "marked", number[]>> = {},
+		highlights: Partial<Record<"comparing" | "swapping" | "marked", number[]>> & { bucket?: number } = {},
 	): void {
 		this.steps.push({
 			line,
@@ -63,6 +69,7 @@ export class SortTracer {
 				marked: highlights.marked ?? [],
 				sorted: [...this.sorted],
 				range: this.frames.at(-1)?.range ?? null,
+				...(this.counts && { counts: [...this.counts], bucket: highlights.bucket ?? null }),
 			},
 		});
 	}
