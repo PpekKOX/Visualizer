@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bubbleSort } from "./bubbleSort";
+import { countingSort, MAX_VALUE, randomSmallArray } from "./countingSort";
 import { heapSort } from "./heapSort";
 import { insertionSort } from "./insertionSort";
 import { mergeSort } from "./mergeSort";
@@ -8,7 +9,7 @@ import { selectionSort } from "./selectionSort";
 import { shellSort } from "./shellSort";
 import { sortAction } from "./sortingModule";
 
-const WRITE_STEPS = new Set(["swap", "shift", "insert", "takeLeft", "takeRight", "copyLeft", "copyRight", "placePivot", "extract"]);
+const WRITE_STEPS = new Set(["swap", "shift", "insert", "takeLeft", "takeRight", "copyLeft", "copyRight", "placePivot", "extract", "write"]);
 const INPUTS = [[], [7], [2, 1], [5, 1, 4, 2, 8], [3, 3, 1, 2, 2], [9, 8, 7, 6, 5, 4, 3, 2, 1], [1, 2, 3, 4, 5]];
 const ascending = (values: number[]) => [...values].sort((a, b) => a - b);
 
@@ -20,6 +21,7 @@ describe.each([
 	["mergeSort", mergeSort],
 	["quickSort", quickSort],
 	["heapSort", heapSort],
+	["countingSort", countingSort],
 ])("%s", (_name, sort) => {
 	it.each(INPUTS.map((input) => [input]))("sorts %j and marks every element as sorted", (input) => {
 		const steps = sort(input);
@@ -130,6 +132,30 @@ describe("algorithm specific behaviour", () => {
 		});
 	});
 
+	it("counting sort counts every value before it writes anything and never compares two elements", () => {
+		const input = [3, 1, 3, 0, 2, 3];
+		const steps = countingSort(input);
+		const counted = steps.filter((step) => step.line === "count").at(-1)!;
+
+		expect(counted.state.counts).toEqual([1, 1, 1, 3]);
+		expect(steps.every((step) => step.state.comparing.length === 0)).toBe(true);
+		expect(countLines(steps.map((step) => step.line), "write")).toBe(input.length);
+		expect(steps.at(-1)!.state.counts).toEqual([0, 0, 0, 0]);
+	});
+
+	it("counting sort focuses the count slot of the value it works on", () => {
+		for (const step of countingSort([2, 0, 2, 1])) {
+			if (["count", "nextValue", "write"].includes(step.line)) expect(step.state.bucket).toBe(step.variables.value);
+		}
+	});
+
+	it("counting sort gets small random values", () => {
+		const values = randomSmallArray();
+
+		expect(values).toHaveLength(10);
+		expect(values.every((value) => Number.isInteger(value) && value >= 1 && value <= MAX_VALUE)).toBe(true);
+	});
+
 	it("quick sort puts every pivot into its final position", () => {
 		const input = [5, 1, 4, 2, 8, 3, 3, 9, 0];
 		const sorted = ascending(input);
@@ -162,5 +188,9 @@ describe("recursion tracing", () => {
 	it("non-recursive sorts have no call stack and no range", () => {
 		const steps = bubbleSort([3, 1, 2]);
 		expect(steps.every((step) => step.callStack!.length === 0 && step.state.range === null)).toBe(true);
+	});
+
+	it("only counting sort has a count list", () => {
+		expect(bubbleSort([3, 1, 2]).every((step) => !("counts" in step.state))).toBe(true);
 	});
 });
