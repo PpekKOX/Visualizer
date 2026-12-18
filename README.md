@@ -59,6 +59,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Traveling Salesman | 2-opt                    | O(k · n²)    | O(n)        |
 | Bin Packing        | Next Fit                 | O(n)         | O(1)        |
 | Bin Packing        | First Fit                | O(n²)        | O(n)        |
+| Bin Packing        | First Fit Decreasing     | O(n²)        | O(n)        |
 
 More algorithms are planned.
 

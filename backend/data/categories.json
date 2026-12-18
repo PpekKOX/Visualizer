@@ -39,6 +39,6 @@
 		"slug": "binPacking",
 		"name": "Bin Packing",
 		"description": "Algorithms that pack items of different sizes into as few bins as possible. Trying every packing takes far too long for many items, so simple rules pack one item after the other instead.",
-		"algorithms": ["nextfit", "firstfit"]
+		"algorithms": ["nextfit", "firstfit", "firstfitdecreasing"]
 	}
 ]

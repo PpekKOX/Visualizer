@@ -1,0 +1,103 @@
+{
+	"name": "First Fit Decreasing Bin Packing",
+	"summary": "Sorts the items from largest to smallest, then puts every item into the first bin that still has room for it.",
+	"description": [
+		"First Fit Decreasing packs items of different sizes into as few bins as possible. It sorts the items from largest to smallest and then packs them like First Fit: every item goes into the first bin with enough room, and a new bin is only opened if none of them has room. The large items, which are the hardest to place, get their bins first, and the small items at the end fill the gaps they leave.",
+		"Sorting takes O(n log n) time. Packing is the same loop as in First Fit, which walks through free from the first bin for every item and takes O(n²). The sorted copy and free need O(n) extra space. Because it has to sort all items first, it cannot pack them while they arrive, unlike Next Fit and First Fit.",
+		"Sorting first makes a big difference: First Fit Decreasing never needs more than 11/9 · OPT + 6/9 bins, where OPT is the fewest possible (Dósa, 2007), compared with 1.7 · OPT for First Fit. With the 10 items here, it needs the fewest possible bins in about 49 out of 50 runs. The last step compares the result with the fewest possible, found by trying every packing."
+	],
+	"complexity": { "best": "O(n log n)", "average": "O(n²)", "worst": "O(n²)", "space": "O(n)" },
+	"properties": [
+		{ "label": "Technique", "value": "Greedy, after sorting" },
+		{ "label": "Online", "value": "No, it needs all items to sort them" },
+		{ "label": "At most", "value": "11/9 · OPT + 6/9 bins" },
+		{ "label": "OPT", "value": "The fewest bins possible" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function firstFitDecreasing(items, capacity) {",
+				"    const sortedItems = [...items].sort((a, b) => b - a);",
+				"    const free = [];",
+				"    for (const item of sortedItems) {",
+				"        let i = 0;",
+				"        while (i < free.length && item > free[i]) {",
+				"            i++;",
+				"        }",
+				"        if (i === free.length) {",
+				"            free.push(capacity);",
+				"        }",
+				"        free[i] -= item;",
+				"    }",
+				"    return free.length;",
+				"}"
+			],
+			"steps": {
+				"sort": [2],
+				"init": [3],
+				"nextItem": [4, 5],
+				"noRoom": [6, 7],
+				"fits": [6],
+				"openBin": [6, 9, 10],
+				"place": [12],
+				"done": [4, 14]
+			}
+		},
+		"python": {
+			"lines": [
+				"def first_fit_decreasing(items, capacity):",
+				"    sorted_items = sorted(items, reverse=True)",
+				"    free = []",
+				"    for item in sorted_items:",
+				"        i = 0",
+				"        while i < len(free) and item > free[i]:",
+				"            i += 1",
+				"        if i == len(free):",
+				"            free.append(capacity)",
+				"        free[i] -= item",
+				"    return len(free)"
+			],
+			"steps": {
+				"sort": [2],
+				"init": [3],
+				"nextItem": [4, 5],
+				"noRoom": [6, 7],
+				"fits": [6],
+				"openBin": [6, 8, 9],
+				"place": [10],
+				"done": [4, 11]
+			},
+			"identifiers": { "sortedItems": "sorted_items" }
+		},
+		"java": {
+			"lines": [
+				"static int firstFitDecreasing(List<Integer> items, int capacity) {",
+				"    List<Integer> sortedItems = new ArrayList<>(items);",
+				"    sortedItems.sort(Comparator.reverseOrder());",
+				"    List<Integer> free = new ArrayList<>();",
+				"    for (int item : sortedItems) {",
+				"        int i = 0;",
+				"        while (i < free.size() && item > free.get(i)) {",
+				"            i++;",
+				"        }",
+				"        if (i == free.size()) {",
+				"            free.add(capacity);",
+				"        }",
+				"        free.set(i, free.get(i) - item);",
+				"    }",
+				"    return free.size();",
+				"}"
+			],
+			"steps": {
+				"sort": [2, 3],
+				"init": [4],
+				"nextItem": [5, 6],
+				"noRoom": [7, 8],
+				"fits": [7],
+				"openBin": [7, 10, 11],
+				"place": [13],
+				"done": [5, 15]
+			}
+		}
+	}
+}

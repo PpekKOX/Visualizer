@@ -328,6 +328,9 @@ message of every algorithm (`compareWithFewest`). Bins are numbered from 0, like
 	`noRoom` step for every bin that is too full and ends with a `fits` or an `openBin` step, followed by a `place`
 	step. Its config draws new items until one of them goes into a bin before the last one (`fillsEarlierBin`), so that
 	every run shows what Next Fit cannot do.
+- First Fit Decreasing (`firstFitDecreasing.ts`) starts with a `sort` step and then runs the same loop as First Fit on
+	the sorted items (`packFirstFit` in `firstFit.ts`), with `sortedItems` in every step. The view shows the items in
+	the sorted order from the first step on, the message of the `sort` step lists them in their original order.
 
 `BinTracer` (`binPacking/binTracer.ts`) records the steps. `openBin()` and `put(item, bin)` change the packing, every
 `record` call takes a snapshot of it and `finish()` gives every step the number of bins at the end (`total`), so that
