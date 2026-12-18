@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBinPackingModule } from "./binPackingModule";
 import type { BinState, BinStep } from "./binState";
 import { fillsEarlierBin, firstFit, firstFitConfig } from "./firstFit";
+import { firstFitDecreasing, firstFitDecreasingConfig } from "./firstFitDecreasing";
 import { CAPACITY, fewestBins, ITEM_COUNT, MAX_ITEM, MIN_ITEM, randomItems } from "./items";
 import { nextFit, nextFitConfig } from "./nextFit";
 
@@ -206,10 +207,45 @@ describe("firstFit", () => {
 	});
 });
 
+describe("firstFitDecreasing", () => {
+	it("sorts the items from largest to smallest and then packs them like First Fit", () => {
+		for (const items of itemLists) {
+			const [sort, ...steps] = firstFitDecreasing(items);
+			const sortedItems = [...items].sort((a, b) => b - a);
+			const firstFitSteps = firstFit(sortedItems);
+
+			expect(sort.line).toBe("sort");
+			expect(sort.variables).toEqual({ sortedItems });
+			expect(sort.message).toContain(`Sort the items [${items.join(", ")}] from largest to smallest.`);
+			expect(sort.state.items).toEqual(sortedItems);
+			expect(steps.map((step) => step.line)).toEqual(firstFitSteps.map((step) => step.line));
+			expect(steps.map((step) => step.state)).toEqual(firstFitSteps.map((step) => step.state));
+			steps.forEach((step, index) => {
+				const { sortedItems: shown, ...variables } = step.variables;
+				expect(shown).toEqual(sortedItems);
+				expect(variables).toEqual(firstFitSteps[index].variables);
+			});
+			expectValidPacking(steps.at(-1)!.state);
+			expectFirstFit(steps);
+		}
+	});
+
+	it("never needs more than 11/9 · OPT + 6/9 bins", () => {
+		for (const items of itemLists) {
+			expect(firstFitDecreasing(items).at(-1)!.state.bins.length).toBeLessThanOrEqual((11 / 9) * fewestBins(items) + 6 / 9);
+		}
+
+		const items = [4, 4, 4, 6, 6, 6];
+		expect(firstFit(items).at(-1)!.state.bins).toHaveLength(4);
+		expect(firstFitDecreasing(items).at(-1)!.state.bins).toEqual([[0, 3], [1, 4], [2, 5]]);
+	});
+});
+
 describe("bin packing modules", () => {
 	it.each([
 		["nextFit", nextFitConfig],
 		["firstFit", firstFitConfig],
+		["firstFitDecreasing", firstFitDecreasingConfig],
 	] as const)("%s: every step key with a sound exists and gets its sound", (_name, config) => {
 		const module = createBinPackingModule(config);
 		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();

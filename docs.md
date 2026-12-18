@@ -415,8 +415,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	- brute force finds the shortest tour, Nearest Neighbor always travels to the nearest city and 2-opt ends with a
 		tour that no exchange of two edges makes shorter (`tsp.test.ts`),
 	- `fewestBins` agrees with trying every split of the items, Next Fit opens a new bin only for an item that does not
-		fit into the open one, and First Fit puts every item into the first bin with enough room and never needs more
-		bins than Next Fit (`binPacking.test.ts`).
+		fit into the open one, First Fit puts every item into the first bin with enough room and never needs more bins
+		than Next Fit, and First Fit Decreasing packs the sorted items exactly like First Fit (`binPacking.test.ts`).
 
 It is also worth running the code snippets themselves once in each language before adding them.
 
