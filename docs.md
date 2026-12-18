@@ -316,6 +316,34 @@ Every TSP algorithm exports a `TspConfig` (e.g. `twoOptConfig`) with its step ge
 sound of each step key and the legend labels (`view`). `createTspModule` (`travelingSalesman/tspModule.ts`) creates
 the random cities for every run.
 
+### Bin Packing
+
+The bin packing algorithms pack 10 random items with sizes from 2 to 7 into bins that hold 10 (`binPacking/items.ts`).
+`fewestBins` tries every packing, largest items first. The tests use it as the real minimum, and so does the last
+message of every algorithm (`compareWithFewest`). Bins are numbered from 0, like the `free` list in the code.
+
+- Next Fit (`nextFit.ts`) only keeps the last bin open. Every item is a `noRoom` or a `fits` step, followed by an
+	`openBin` step if it did not fit and a `place` step. All bins before the open one are closed.
+
+`BinTracer` (`binPacking/binTracer.ts`) records the steps. `openBin()` and `put(item, bin)` change the packing, every
+`record` call takes a snapshot of it and `finish()` gives every step the number of bins at the end (`total`), so that
+`BinView` can center the bins from the first step on. `BinView` draws the items in the order they are packed and below
+them the bins as columns, with a line for every unit of space:
+
+| State     | Shown as                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `current` | violet item, and a violet block once it is in its bin                                     |
+| `bin`     | the bin being checked: a dashed amber block where the item fits, a red one if it does not |
+| `bins`    | blue blocks, all green once `finished` is set                                             |
+| `closed`  | faded bins that take no more items (Next Fit)                                             |
+
+The room above the bins fits the largest item, so an item that does not fit is drawn as high as it would really
+reach. The compact view only shows the bins that are open, without the sizes.
+
+Every bin packing algorithm exports a `BinPackingConfig` (e.g. `nextFitConfig`) with its step generator, its random
+items, the sound of each step key and the legend label for closed bins (`view.closed`). `createBinPackingModule`
+(`binPacking/binPackingModule.ts`) draws new items for every run.
+
 ### Sound
 
 Every time the shown step changes, the page asks the module what the step does (`actionOf(step)`:
@@ -323,7 +351,8 @@ Every time the shown step changes, the page asks the module what the step does (
 The last step plays a short melody instead. Changing the language, pausing or randomizing is silent.
 Sorting derives the action from the step's highlights (`sortAction` in `sorting/sortingModule.ts`), so a new
 sorting algorithm gets sounds without extra work. The other algorithms map their step keys to actions (`actions` in a
-`SearchingConfig`, a `GraphAlgorithmConfig`, a `PathfindingConfig` or a `TspConfig`, and the `actions` of `createBoardModule`).
+`SearchingConfig`, a `GraphAlgorithmConfig`, a `PathfindingConfig`, a `TspConfig` or a `BinPackingConfig`, and the
+`actions` of `createBoardModule`).
 The sounds are generated with the Web Audio API, the volume and the mute state are saved in `localStorage`.
 
 ### Home page
@@ -353,10 +382,12 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	(see `graph/breadthFirstSearch.ts`), for pathfinding `GridTracer` and a `PathfindingConfig`
 	(see `pathfinding/greedyBestFirstSearch.ts`). A searching algorithm exports a `SearchingConfig`
 	(see `searching/linearSearch.ts`), a TSP algorithm uses `TourTracer` and a `TspConfig`
-	(see `travelingSalesman/nearestNeighbor.ts`).
+	(see `travelingSalesman/nearestNeighbor.ts`) and a bin packing algorithm `BinTracer` and a `BinPackingConfig`
+	(see `binPacking/nextFit.ts`).
 3. **Register** it under its slug in the category's list, e.g. `frontend/src/algorithms/sorting/sortingAlgorithms.ts`,
 	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)`,
-	`createPathfindingModule(config)`, `createBoardModule(run, actions, View)` or `createTspModule(config)`.
+	`createPathfindingModule(config)`, `createBoardModule(run, actions, View)`, `createTspModule(config)` or
+	`createBinPackingModule(config)`.
 4. Run `npm test`. The tests check that:
 	- every line number in the JSON exists and all languages share the same step keys (backend),
 	- the static export contains the new algorithm and matches the API (`staticApi.test.ts`),
@@ -390,8 +421,8 @@ Create a new folder in `frontend/src/algorithms/` with its own state type, a tra
 class implementing `Visualizer<TState>` (`element` + `render(state)`, with a compact variant for the home
 page). Wrap them in an `AlgorithmModule`
 together with an `actionOf(step)` function for the sounds (see `sorting/sortingModule.ts`,
-`graph/graphModule.ts`, `pathfinding/pathfindingModule.ts`, `backtracking/boardModule.ts` or
-`travelingSalesman/tspModule.ts`). List the algorithms in a `<category>Algorithms.ts`
+`graph/graphModule.ts`, `pathfinding/pathfindingModule.ts`, `backtracking/boardModule.ts`,
+`travelingSalesman/tspModule.ts` or `binPacking/binPackingModule.ts`). List the algorithms in a `<category>Algorithms.ts`
 file that exports `algorithms` (see `sorting/sortingAlgorithms.ts`) and add a loader for it to `registry.ts`, which
 gives the category its own chunk. The page, player, code panel and variables
 panel need no changes.

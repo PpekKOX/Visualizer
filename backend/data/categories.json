@@ -34,5 +34,11 @@
 		"name": "Traveling Salesman Problem",
 		"description": "One problem, three approaches: find the shortest tour through all cities by trying every order, build a good tour quickly or make an existing tour shorter.",
 		"algorithms": ["bruteforce", "nearestneighbor", "twoopt"]
+	},
+	{
+		"slug": "binPacking",
+		"name": "Bin Packing",
+		"description": "Algorithms that pack items of different sizes into as few bins as possible. Trying every packing takes far too long for many items, so simple rules pack one item after the other instead.",
+		"algorithms": ["nextfit"]
 	}
 ]

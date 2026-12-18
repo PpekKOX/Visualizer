@@ -1,0 +1,87 @@
+{
+	"name": "Next Fit Bin Packing",
+	"summary": "Packs items into bins by keeping only one bin open. An item that does not fit closes it for good and starts a new one.",
+	"description": [
+		"The bin packing problem asks how to pack items of different sizes into as few bins of the same size as possible. Trying every packing takes far too long for more than a few items, so in practice a simple rule packs one item after the other instead. Next Fit is the simplest one: it keeps a single bin open and puts every item into it as long as it fits. If an item does not fit, it closes the bin for good and opens a new one.",
+		"Every item needs one comparison with free, the room left in the open bin, so Next Fit takes O(n) time. It only remembers the open bin, so it needs O(1) extra space. It can even pack the items while they arrive, without knowing the ones that come later.",
+		"The price is wasted space: a closed bin keeps its free space, even when a later item would fill it. Two bins in a row always hold more than one bin's worth, because the first item of the second bin did not fit into the first one. So Next Fit never needs more than 2 · OPT − 1 bins, where OPT is the fewest possible. With the 10 items here, it needs the fewest possible bins in about 3 out of 10 runs. The last step compares the result with the fewest possible, found by trying every packing."
+	],
+	"complexity": { "best": "O(n)", "average": "O(n)", "worst": "O(n)", "space": "O(1)" },
+	"properties": [
+		{ "label": "Technique", "value": "Greedy" },
+		{ "label": "Online", "value": "Yes, packs every item as it arrives" },
+		{ "label": "At most", "value": "2 · OPT − 1 bins" },
+		{ "label": "OPT", "value": "The fewest bins possible" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function nextFit(items, capacity) {",
+				"    let bins = 0;",
+				"    let free = 0;",
+				"    for (const item of items) {",
+				"        if (item > free) {",
+				"            bins++;",
+				"            free = capacity;",
+				"        }",
+				"        free -= item;",
+				"    }",
+				"    return bins;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"noRoom": [4, 5],
+				"fits": [4, 5],
+				"openBin": [6, 7],
+				"place": [9],
+				"done": [4, 11]
+			}
+		},
+		"python": {
+			"lines": [
+				"def next_fit(items, capacity):",
+				"    bins = 0",
+				"    free = 0",
+				"    for item in items:",
+				"        if item > free:",
+				"            bins += 1",
+				"            free = capacity",
+				"        free -= item",
+				"    return bins"
+			],
+			"steps": {
+				"init": [2, 3],
+				"noRoom": [4, 5],
+				"fits": [4, 5],
+				"openBin": [6, 7],
+				"place": [8],
+				"done": [4, 9]
+			}
+		},
+		"java": {
+			"lines": [
+				"static int nextFit(List<Integer> items, int capacity) {",
+				"    int bins = 0;",
+				"    int free = 0;",
+				"    for (int item : items) {",
+				"        if (item > free) {",
+				"            bins++;",
+				"            free = capacity;",
+				"        }",
+				"        free -= item;",
+				"    }",
+				"    return bins;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"noRoom": [4, 5],
+				"fits": [4, 5],
+				"openBin": [6, 7],
+				"place": [9],
+				"done": [4, 11]
+			}
+		}
+	}
+}

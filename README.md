@@ -57,6 +57,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Traveling Salesman | Brute Force              | O(n!)        | O(n)        |
 | Traveling Salesman | Nearest Neighbor         | O(n²)        | O(n)        |
 | Traveling Salesman | 2-opt                    | O(k · n²)    | O(n)        |
+| Bin Packing        | Next Fit                 | O(n)         | O(1)        |
 
 More algorithms are planned.
 
