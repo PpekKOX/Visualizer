@@ -1,0 +1,95 @@
+{
+	"name": "First Fit Bin Packing",
+	"summary": "Puts every item into the first bin that still has room for it, and opens a new bin only when none of them has.",
+	"description": [
+		"First Fit packs items of different sizes into as few bins as possible, one item after the other. Unlike Next Fit, it keeps every bin open: it puts each item into the first bin with enough room, and only opens a new bin if none of them has room. So a small item that comes late can still fill a gap in an early bin.",
+		"free lists the room left in every bin. For every item, the while loop walks through free from the start until it finds a bin with room, so an item can cost one check per bin. That makes O(n²) time, and O(n) if every item fits into the first bin. Keeping the bins in a balanced search tree finds the first one with room in O(log n) instead, which makes O(n log n). free needs O(n) extra space.",
+		"First Fit never needs more than 1.7 · OPT bins, rounded down, where OPT is the fewest possible (Dósa and Sgall, 2013). With the 10 items here, it needs the fewest possible bins in about 7 out of 10 runs, compared with about 3 for Next Fit. In every run here at least one item goes into an earlier bin, which Next Fit could not do. The last step compares the result with the fewest possible, found by trying every packing."
+	],
+	"complexity": { "best": "O(n)", "average": "O(n²)", "worst": "O(n²)", "space": "O(n)" },
+	"properties": [
+		{ "label": "Technique", "value": "Greedy" },
+		{ "label": "Online", "value": "Yes, packs every item as it arrives" },
+		{ "label": "At most", "value": "⌊1.7 · OPT⌋ bins" },
+		{ "label": "OPT", "value": "The fewest bins possible" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function firstFit(items, capacity) {",
+				"    const free = [];",
+				"    for (const item of items) {",
+				"        let i = 0;",
+				"        while (i < free.length && item > free[i]) {",
+				"            i++;",
+				"        }",
+				"        if (i === free.length) {",
+				"            free.push(capacity);",
+				"        }",
+				"        free[i] -= item;",
+				"    }",
+				"    return free.length;",
+				"}"
+			],
+			"steps": {
+				"init": [2],
+				"nextItem": [3, 4],
+				"noRoom": [5, 6],
+				"fits": [5],
+				"openBin": [5, 8, 9],
+				"place": [11],
+				"done": [3, 13]
+			}
+		},
+		"python": {
+			"lines": [
+				"def first_fit(items, capacity):",
+				"    free = []",
+				"    for item in items:",
+				"        i = 0",
+				"        while i < len(free) and item > free[i]:",
+				"            i += 1",
+				"        if i == len(free):",
+				"            free.append(capacity)",
+				"        free[i] -= item",
+				"    return len(free)"
+			],
+			"steps": {
+				"init": [2],
+				"nextItem": [3, 4],
+				"noRoom": [5, 6],
+				"fits": [5],
+				"openBin": [5, 7, 8],
+				"place": [9],
+				"done": [3, 10]
+			}
+		},
+		"java": {
+			"lines": [
+				"static int firstFit(List<Integer> items, int capacity) {",
+				"    List<Integer> free = new ArrayList<>();",
+				"    for (int item : items) {",
+				"        int i = 0;",
+				"        while (i < free.size() && item > free.get(i)) {",
+				"            i++;",
+				"        }",
+				"        if (i == free.size()) {",
+				"            free.add(capacity);",
+				"        }",
+				"        free.set(i, free.get(i) - item);",
+				"    }",
+				"    return free.size();",
+				"}"
+			],
+			"steps": {
+				"init": [2],
+				"nextItem": [3, 4],
+				"noRoom": [5, 6],
+				"fits": [5],
+				"openBin": [5, 8, 9],
+				"place": [11],
+				"done": [3, 13]
+			}
+		}
+	}
+}
