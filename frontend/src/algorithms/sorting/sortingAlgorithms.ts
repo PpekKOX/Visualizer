@@ -1,5 +1,6 @@
 import type { AlgorithmModule } from "../types";
 import { bubbleSort } from "./bubbleSort";
+import { countingSort, randomSmallArray } from "./countingSort";
 import { heapSort } from "./heapSort";
 import { insertionSort } from "./insertionSort";
 import { mergeSort } from "./mergeSort";
@@ -16,4 +17,5 @@ export const algorithms = new Map<string, AlgorithmModule>([
 	["mergesort", createSortingModule(mergeSort)],
 	["quicksort", createSortingModule(quickSort)],
 	["heapsort", createSortingModule(heapSort)],
+	["countingsort", createSortingModule(countingSort, randomSmallArray)],
 ]);

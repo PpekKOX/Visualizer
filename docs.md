@@ -133,6 +133,9 @@ works on. The bar chart draws a row of cells under the bars for it (full view on
 step: violet while an element is counted, rose while a value is written back, amber for a check. The bars are scaled
 to the largest possible value (`counts.length - 1`), so they do not change size while the array is overwritten.
 
+Counting Sort needs a small range of values, so it passes its own random input to the module:
+`createSortingModule(countingSort, randomSmallArray)` creates 10 values from 1 to 9 instead of 5 to 99.
+
 ### Searching algorithms
 
 The searching algorithms reuse the bar chart of the sorting algorithms with their own legend

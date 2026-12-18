@@ -21,6 +21,7 @@ describe("API", () => {
 			"mergesort",
 			"quicksort",
 			"heapsort",
+			"countingsort",
 		]);
 		expect(response.body[0].algorithms[0].complexity.average).toBe("O(n²)");
 		expect(response.body[1].slug).toBe("searchingAlgorithms");
