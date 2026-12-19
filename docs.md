@@ -197,6 +197,10 @@ status. The current node gets a white ring, nodes without a color are grey (`vie
 the badge of a node shows the number of its color. The view has five colors. That is enough for every graph
 `randomDenseGraph()` can create, in every order of the nodes; a bigger layout may need more.
 
+`Coloring` (`graphColoring/coloring.ts`) holds the colors and returns them in the form the snapshot and the variables
+panel need. `fewestColors` tries every coloring. The tests use it as the real minimum, and so does the last message of
+every algorithm (`compareWithFewest`).
+
 ### Pathfinding algorithms
 
 A `Grid` (`pathfinding/gridState.ts`) has `rows × cols` cells numbered row by row, the walls, a start and a goal.
