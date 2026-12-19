@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Graph } from "../graph/graphState";
+import type { Graph, GraphStep } from "../graph/graphState";
+import { randomDenseGraph } from "../graph/randomGraph";
 import { compareWithFewest, fewestColors } from "./fewestColors";
+import { greedyColoring } from "./greedyColoring";
+
+const graphs = Array.from({ length: 200 }, randomDenseGraph);
 
 function graphOf(labels: string, edges: string[]): Graph {
 	return {
@@ -10,8 +14,26 @@ function graphOf(labels: string, edges: string[]): Graph {
 	};
 }
 
-// The path A – C – D – B.
+// The path A – C – D – B. Colored from both ends, its middle needs a third color.
 const path = graphOf("ABCD", ["AC", "CD", "DB"]);
+
+const colorsOf = (steps: GraphStep[]) => steps.at(-1)!.state.colors!;
+const countColors = (steps: GraphStep[]) => new Set(colorsOf(steps)).size;
+const neighborsOf = (graph: Graph, node: number) => graph.edges.flatMap(([a, b]) => (a === node ? [b] : b === node ? [a] : []));
+const degrees = (graph: Graph) => graph.nodes.map((_, node) => neighborsOf(graph, node).length);
+
+// Colors the nodes in the given order, each with the smallest color that no neighbor has.
+function colorInOrder(graph: Graph, order: number[]): number[] {
+	const colors: number[] = [];
+	for (const node of order) {
+		const used = neighborsOf(graph, node).map((neighbor) => colors[neighbor]);
+		colors[node] = order.findIndex((_, color) => !used.includes(color));
+	}
+
+	return colors;
+}
+
+const alphabetical = (graph: Graph) => graph.nodes.map((_, node) => node).sort((a, b) => graph.nodes[a].label.localeCompare(graph.nodes[b].label));
 
 describe("fewestColors", () => {
 	it.each([
@@ -28,5 +50,62 @@ describe("fewestColors", () => {
 	it("is compared with the number of colors used", () => {
 		expect(compareWithFewest(path, 2)).toContain("also the fewest possible");
 		expect(compareWithFewest(path, 3)).toContain("2 colors are enough, so this coloring uses 1 more");
+	});
+});
+
+describe.each([
+	["greedyColoring", greedyColoring],
+])("%s", (_name, color) => {
+	it("gives every node a color and never connects two nodes with the same color", () => {
+		for (const graph of graphs) {
+			const steps = color(graph);
+
+			expect(steps.at(-1)!.line).toBe("done");
+			expect(colorsOf(steps)).not.toContain(null);
+			for (const { state } of steps) {
+				for (const [a, b] of graph.edges) if (state.colors![a] !== null) expect(state.colors![a]).not.toBe(state.colors![b]);
+			}
+		}
+	});
+
+	it("needs at least the fewest colors and at most the highest degree + 1", () => {
+		for (const graph of graphs) {
+			const used = countColors(color(graph));
+
+			expect(used).toBeGreaterThanOrEqual(fewestColors(graph));
+			expect(used).toBeLessThanOrEqual(Math.max(...degrees(graph)) + 1);
+		}
+	});
+
+	it("only changes a color on assign steps and never changes it again", () => {
+		for (const graph of graphs) {
+			color(graph).forEach((step, index, steps) => {
+				if (index === 0) return;
+				const before = steps[index - 1].state.colors!;
+				const changed = step.state.colors!.flatMap((value, node) => (value === before[node] ? [] : [node]));
+
+				expect(changed).toEqual(step.line === "assign" ? [step.state.current] : []);
+				for (const node of changed) expect(before[node]).toBeNull();
+			});
+		}
+	});
+});
+
+describe("greedyColoring", () => {
+	it("gives every node the smallest free color in alphabetical order", () => {
+		for (const graph of graphs) expect(colorsOf(greedyColoring(graph))).toEqual(colorInOrder(graph, alphabetical(graph)));
+	});
+
+	it("needs three colors for a path that is colored from both ends", () => {
+		const steps = greedyColoring(path);
+
+		expect(colorsOf(steps)).toEqual([0, 0, 1, 2]);
+		expect(steps.at(-1)!.message).toContain("uses 3 colors");
+	});
+
+	it("focuses the neighbor that has the color it tries", () => {
+		const tries = greedyColoring(path).filter((step) => step.variables.node === "D" && step.line.endsWith("Try"));
+
+		expect(tries.map((step) => [step.variables.c, step.state.activeEdge])).toEqual([[0, 2], [1, 1], [2, null]]);
 	});
 });
