@@ -78,6 +78,10 @@ export function randomUndirectedGraph(extraEdgeChance = EXTRA_EDGE_CHANCE): Grap
 	return { nodes: randomNodes(), edges: sortedEdges([...tree, ...extra]), directed: false };
 }
 
+export function randomDenseGraph(): Graph {
+	return randomUndirectedGraph(DENSE_EXTRA_EDGE_CHANCE);
+}
+
 function withWeights(graph: Graph): Graph {
 	return { ...graph, weights: graph.edges.map(() => 1 + Math.floor(Math.random() * MAX_WEIGHT)) };
 }
@@ -88,5 +92,5 @@ export function randomWeightedGraph(): Graph {
 
 // More cycles give a minimum spanning tree more edges to choose from.
 export function randomDenseWeightedGraph(): Graph {
-	return withWeights(randomUndirectedGraph(DENSE_EXTRA_EDGE_CHANCE));
+	return withWeights(randomDenseGraph());
 }

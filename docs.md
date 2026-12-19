@@ -158,7 +158,8 @@ fixed layout of four columns:
 - `randomUndirectedGraph()` picks a random spanning tree, so the graph is connected, and adds a few extra edges,
 	so it has cycles (BFS, DFS). Every square of four nodes gets only one of its diagonals, so no edges cross.
 - `randomWeightedGraph()` also gives every edge a weight from 1 to 9 (Dijkstra).
-- `randomDenseWeightedGraph()` does the same with more extra edges, so a minimum spanning tree has more edges to
+- `randomDenseGraph()` adds more extra edges and no weights (graph coloring).
+- `randomDenseWeightedGraph()` is the same graph with weights, so a minimum spanning tree has more edges to
 	choose from (Prim, Kruskal). Kruskal's config tries again until one of the edges it checks would close a cycle,
 	so every run shows a skipped edge.
 
