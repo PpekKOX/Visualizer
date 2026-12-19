@@ -22,6 +22,8 @@ export interface GraphState {
 	treeEdges: number[];
 	removedEdges: number[];
 	badges: string[];
+	// Graph coloring: the color of every node, null as long as it has none.
+	colors?: (number | null)[];
 }
 
 export type GraphStep = Step<GraphState>;

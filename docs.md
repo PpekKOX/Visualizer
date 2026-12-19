@@ -180,6 +180,7 @@ call stack of recursive algorithms (DFS).
 | `treeEdges`    | green edges                               | edges that reached a node, spanning trees       |
 | `removedEdges` | faded edges                               | edges Kahn's algorithm removed, Kruskal skipped |
 | `badges`       | small label next to every node            | the in-degree, the distance, the root (Kruskal) |
+| `colors`       | the fill of every node (see below)        | graph coloring only                             |
 
 Without a current node, as in Kruskal's algorithm, both ends of the edge in focus get a red badge.
 
@@ -187,6 +188,14 @@ Every graph algorithm exports a `GraphAlgorithmConfig` (e.g. `dijkstraConfig`) w
 graph, the sound of each step key and the labels for the legend and for the lists below the graph. The chips in
 those lists have the same colour as their node. `view.hideCurrent` leaves the current node out of the legend for
 algorithms that never have one, and an empty `lists` hides the lists.
+
+### Graph Coloring
+
+The graph coloring algorithms reuse `GraphTracer`, `GraphView` and `createGraphModule` from the graph algorithms. When
+the snapshot of a step contains `colors`, the view fills every node with the color it got instead of its
+status. The current node gets a white ring, nodes without a color are grey (`view.uncolored` is their legend label), and
+the badge of a node shows the number of its color. The view has five colors. That is enough for every graph
+`randomDenseGraph()` can create, in every order of the nodes; a bigger layout may need more.
 
 ### Pathfinding algorithms
 

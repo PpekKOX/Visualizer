@@ -6,7 +6,8 @@ import type { Graph, GraphNode, GraphState } from "./graphState";
 export interface GraphViewOptions {
 	hideCurrent?: boolean;
 	waiting?: string;
-	done: string;
+	done?: string;
+	uncolored?: string;
 	treeEdge?: string;
 	lists: { label: string; nodes: "waiting" | "done" }[];
 }
@@ -22,18 +23,27 @@ const NODE_COLORS: Record<NodeStatus, { fill: string; bg: string }> = {
 	done: { fill: "fill-emerald-500", bg: "bg-emerald-500" },
 	idle: { fill: "fill-sky-500", bg: "bg-sky-500" },
 };
+// Graph coloring fills a node with its own color, so the current node gets a white ring instead.
+const UNCOLORED = { fill: "fill-slate-400", bg: "bg-slate-400" };
+const COLORS = [
+	{ fill: "fill-sky-500", bg: "bg-sky-500" },
+	{ fill: "fill-amber-400", bg: "bg-amber-400" },
+	{ fill: "fill-emerald-500", bg: "bg-emerald-500" },
+	{ fill: "fill-violet-400", bg: "bg-violet-400" },
+	{ fill: "fill-pink-400", bg: "bg-pink-400" },
+];
+const RING = { stroke: "stroke-white stroke-[1.2px]", shadow: "ring-2 ring-white" };
 const EDGE_COLORS = {
 	active: { text: "text-rose-500", bg: "bg-rose-500" },
 	tree: { text: "text-emerald-500", bg: "bg-emerald-500" },
 	idle: { text: "text-slate-500" },
 };
 
-function legendItems({ hideCurrent, waiting, done, treeEdge }: GraphViewOptions): LegendItem[] {
-	const items: LegendItem[] = [
-		{ label: done, color: NODE_COLORS.done.bg },
-		{ label: "Edge in focus", color: EDGE_COLORS.active.bg, line: true },
-	];
-	if (!hideCurrent) items.unshift({ label: "Current node", color: NODE_COLORS.current.bg });
+function legendItems({ hideCurrent, waiting, done, uncolored, treeEdge }: GraphViewOptions): LegendItem[] {
+	const items: LegendItem[] = [{ label: "Edge in focus", color: EDGE_COLORS.active.bg, line: true }];
+	if (done) items.unshift({ label: done, color: NODE_COLORS.done.bg });
+	if (uncolored) items.unshift({ label: uncolored, color: UNCOLORED.bg });
+	if (!hideCurrent) items.unshift({ label: "Current node", color: uncolored ? RING.shadow : NODE_COLORS.current.bg });
 	if (waiting) items.unshift({ label: waiting, color: NODE_COLORS.waiting.bg });
 	if (treeEdge) items.push({ label: treeEdge, color: EDGE_COLORS.tree.bg, line: true });
 
@@ -97,6 +107,17 @@ function nodeStatus(state: GraphState, node: number): NodeStatus {
 	return "idle";
 }
 
+function nodeColor(state: GraphState, node: number): { fill: string; bg: string } {
+	if (!state.colors) return NODE_COLORS[nodeStatus(state, node)];
+	const color = state.colors[node];
+
+	return color === null ? UNCOLORED : COLORS[color];
+}
+
+function hasRing(state: GraphState, node: number): boolean {
+	return state.colors !== undefined && node === state.current;
+}
+
 function focusedEnds({ graph, activeEdge, current }: GraphState): number[] {
 	return activeEdge === null ? [] : graph.edges[activeEdge].filter((end) => end !== current);
 }
@@ -106,7 +127,7 @@ function chipsHtml(state: GraphState, nodes: number[]): string {
 
 	return nodes
 		.map((node) => {
-			const color = NODE_COLORS[nodeStatus(state, node)].bg;
+			const color = `${nodeColor(state, node).bg} ${hasRing(state, node) ? RING.shadow : ""}`;
 			return `<span class="rounded-md px-2 py-0.5 font-mono font-semibold text-slate-950 ${color}">${escapeHtml(state.graph.nodes[node].label)}</span>`;
 		})
 		.join("");
@@ -159,7 +180,7 @@ export class GraphView implements Visualizer<GraphState> {
 			const value = state.badges[index];
 			const badgeColor = focused.includes(index) ? "fill-rose-500 stroke-rose-300" : "fill-slate-800 stroke-slate-500";
 
-			circle.setAttribute("class", `transition-colors duration-200 ${NODE_COLORS[nodeStatus(state, index)].fill}`);
+			circle.setAttribute("class", `transition-colors duration-200 ${nodeColor(state, index).fill} ${hasRing(state, index) ? RING.stroke : ""}`);
 			badge.setAttribute("class", this.compact || value === undefined ? "hidden" : badgeColor);
 			badge.lastElementChild!.textContent = value ?? "";
 		});
