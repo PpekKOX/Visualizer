@@ -3,6 +3,7 @@ import type { Graph, GraphStep } from "../graph/graphState";
 import { randomDenseGraph } from "../graph/randomGraph";
 import { compareWithFewest, fewestColors } from "./fewestColors";
 import { greedyColoring } from "./greedyColoring";
+import { welshPowell } from "./welshPowell";
 
 const graphs = Array.from({ length: 200 }, randomDenseGraph);
 
@@ -55,6 +56,7 @@ describe("fewestColors", () => {
 
 describe.each([
 	["greedyColoring", greedyColoring],
+	["welshPowell", welshPowell],
 ])("%s", (_name, color) => {
 	it("gives every node a color and never connects two nodes with the same color", () => {
 		for (const graph of graphs) {
@@ -107,5 +109,27 @@ describe("greedyColoring", () => {
 		const tries = greedyColoring(path).filter((step) => step.variables.node === "D" && step.line.endsWith("Try"));
 
 		expect(tries.map((step) => [step.variables.c, step.state.activeEdge])).toEqual([[0, 2], [1, 1], [2, null]]);
+	});
+});
+
+describe("welshPowell", () => {
+	it("starts with the nodes sorted by degree, equal ones in alphabetical order", () => {
+		expect(welshPowell(path)[0].variables.uncolored).toEqual(["C", "D", "A", "B"]);
+	});
+
+	it("finds the two colors of the path, one color after the other", () => {
+		const steps = welshPowell(path);
+
+		expect(steps.filter((step) => step.line === "assign").map((step) => [step.variables.node, step.variables.c])).toEqual([["C", 0], ["B", 0], ["D", 1], ["A", 1]]);
+		expect(steps.filter((step) => step.line === "nextColor").map((step) => step.variables.uncolored)).toEqual([["D", "A"]]);
+	});
+
+	it("gives the same coloring as greedy coloring in the sorted order", () => {
+		for (const graph of graphs) {
+			const degree = degrees(graph);
+			const order = alphabetical(graph).sort((a, b) => degree[b] - degree[a]);
+
+			expect(colorsOf(welshPowell(graph))).toEqual(colorInOrder(graph, order));
+		}
 	});
 });

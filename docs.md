@@ -451,8 +451,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	- `fewestBins` agrees with trying every split of the items, Next Fit opens a new bin only for an item that does not
 		fit into the open one, First Fit puts every item into the first bin with enough room and never needs more bins
 		than Next Fit, and First Fit Decreasing packs the sorted items exactly like First Fit (`binPacking.test.ts`),
-	- graph coloring never gives two connected nodes the same color and Greedy Coloring always picks the smallest free
-		one (`graphColoring.test.ts`).
+	- graph coloring never gives two connected nodes the same color, Greedy Coloring always picks the smallest free one
+		and Welsh–Powell ends with the same coloring as Greedy Coloring in the sorted order (`graphColoring.test.ts`).
 
 It is also worth running the code snippets themselves once in each language before adding them.
 
