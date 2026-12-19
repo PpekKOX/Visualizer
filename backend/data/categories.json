@@ -40,5 +40,11 @@
 		"name": "Bin Packing",
 		"description": "Algorithms that pack items of different sizes into as few bins as possible. Trying every packing takes far too long for many items, so simple rules pack one item after the other instead.",
 		"algorithms": ["nextfit", "firstfit", "firstfitdecreasing"]
+	},
+	{
+		"slug": "graphColoring",
+		"name": "Graph Coloring",
+		"description": "Algorithms that give every node of a graph a color so that connected nodes never share one, with as few colors as possible. The order in which the nodes are colored decides how many colors it takes.",
+		"algorithms": ["greedycoloring"]
 	}
 ]

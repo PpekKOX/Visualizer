@@ -201,6 +201,10 @@ the badge of a node shows the number of its color. The view has five colors. Tha
 panel need. `fewestColors` tries every coloring. The tests use it as the real minimum, and so does the last message of
 every algorithm (`compareWithFewest`).
 
+- Greedy Coloring (`greedyColoring.ts`) colors one node after the other in alphabetical order. Every node is a
+	`takeNode` step, a `neighborColored` or `neighborUncolored` step for each neighbor, a `firstTry` step and a `nextTry`
+	step for every further color, and an `assign` step.
+
 ### Pathfinding algorithms
 
 A `Grid` (`pathfinding/gridState.ts`) has `rows × cols` cells numbered row by row, the walls, a start and a goal.
@@ -415,7 +419,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	(see `pathfinding/greedyBestFirstSearch.ts`). A searching algorithm exports a `SearchingConfig`
 	(see `searching/linearSearch.ts`), a TSP algorithm uses `TourTracer` and a `TspConfig`
 	(see `travelingSalesman/nearestNeighbor.ts`) and a bin packing algorithm `BinTracer` and a `BinPackingConfig`
-	(see `binPacking/nextFit.ts`).
+	(see `binPacking/nextFit.ts`). A graph coloring algorithm uses `GraphTracer` together with `Coloring` and exports a
+	`GraphAlgorithmConfig` (see `graphColoring/greedyColoring.ts`).
 3. **Register** it under its slug in the category's list, e.g. `frontend/src/algorithms/sorting/sortingAlgorithms.ts`,
 	with `createSortingModule(sort)`, `createSearchingModule(config)`, `createGraphModule(config)`,
 	`createPathfindingModule(config)`, `createBoardModule(run, actions, View)`, `createTspModule(config)` or

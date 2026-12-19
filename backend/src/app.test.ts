@@ -43,6 +43,8 @@ describe("API", () => {
 		expect(response.body[5].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["bruteforce", "nearestneighbor", "twoopt"]);
 		expect(response.body[6].slug).toBe("binPacking");
 		expect(response.body[6].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["nextfit", "firstfit", "firstfitdecreasing"]);
+		expect(response.body[7].slug).toBe("graphColoring");
+		expect(response.body[7].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["greedycoloring"]);
 	});
 
 	it("returns algorithm details", async () => {
