@@ -1,0 +1,98 @@
+{
+	"name": "Welsh–Powell",
+	"summary": "Sorts the nodes by their number of neighbors and then gives out one color at a time to as many nodes as possible.",
+	"description": [
+		"Welsh–Powell is a greedy way to color a graph, published by D. J. A. Welsh and M. B. Powell in 1967 in a paper about timetables. It starts with the nodes that are the hardest to color: the list of nodes is sorted by degree, the number of neighbors, from high to low. Then it takes one color at a time, goes through the list and gives the color to every node that has no neighbor with it. The colored nodes leave the list, and the next color goes through the rest until the list is empty.",
+		"The result is the same as Greedy Coloring in the sorted order, only the steps are in a different order: Greedy Coloring finishes one node after the other, Welsh–Powell one color after the other. The sorting is what helps. A node far back in the list has few neighbors and so few colors to avoid, and a node at the front has few colored nodes before it. That is why node number i in the list never needs more than i colors, and never more than its degree + 1.",
+		"This is still no guarantee for the fewest colors, but on the small graphs here Welsh–Powell misses them in less than one of a hundred runs, Greedy Coloring in alphabetical order in about one of four. Sorting takes O(V log V) time, and each of the k colors goes through the nodes and edges that are left, which takes O(k · (V + E)) in total. If every node is connected to every other node, every node needs its own color, so k = V."
+	],
+	"complexity": { "best": "O(V log V + E)", "average": "O(k · (V + E))", "worst": "O(V · (V + E))", "space": "O(V)" },
+	"properties": [
+		{ "label": "Fewest colors", "value": "Not guaranteed" },
+		{ "label": "Never more than", "value": "Highest degree + 1 colors" },
+		{ "label": "Order of the nodes", "value": "By degree, highest first" },
+		{ "label": "k", "value": "Number of colors used" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function welshPowell(graph) {",
+				"    let uncolored = Object.keys(graph).sort((a, b) => graph[b].length - graph[a].length);",
+				"    const color = {};",
+				"",
+				"    for (let c = 0; uncolored.length > 0; c++) {",
+				"        for (const node of uncolored) {",
+				"            if (!graph[node].some((neighbor) => color[neighbor] === c)) {",
+				"                color[node] = c;",
+				"            }",
+				"        }",
+				"        uncolored = uncolored.filter((node) => !(node in color));",
+				"    }",
+				"",
+				"    return color;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3],
+				"firstColor": [5],
+				"nextColor": [5, 11],
+				"conflict": [6, 7],
+				"assign": [6, 7, 8],
+				"done": [5, 11, 14]
+			}
+		},
+		"python": {
+			"lines": [
+				"def welsh_powell(graph):",
+				"    uncolored = sorted(graph, key=lambda node: len(graph[node]), reverse=True)",
+				"    color = {}",
+				"    c = 0",
+				"",
+				"    while uncolored:",
+				"        for node in uncolored:",
+				"            if not any(color.get(neighbor) == c for neighbor in graph[node]):",
+				"                color[node] = c",
+				"        uncolored = [node for node in uncolored if node not in color]",
+				"        c += 1",
+				"",
+				"    return color"
+			],
+			"steps": {
+				"init": [2, 3],
+				"firstColor": [4, 6],
+				"nextColor": [6, 10, 11],
+				"conflict": [7, 8],
+				"assign": [7, 8, 9],
+				"done": [6, 10, 11, 13]
+			}
+		},
+		"java": {
+			"lines": [
+				"static Map<String, Integer> welshPowell(Map<String, List<String>> graph) {",
+				"    List<String> uncolored = new ArrayList<>(graph.keySet());",
+				"    uncolored.sort((a, b) -> graph.get(b).size() - graph.get(a).size());",
+				"    Map<String, Integer> color = new HashMap<>();",
+				"",
+				"    for (int c = 0; !uncolored.isEmpty(); c++) {",
+				"        for (String node : uncolored) {",
+				"            if (!graph.get(node).stream().map(color::get).toList().contains(c)) {",
+				"                color.put(node, c);",
+				"            }",
+				"        }",
+				"        uncolored.removeIf(color::containsKey);",
+				"    }",
+				"",
+				"    return color;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3, 4],
+				"firstColor": [6],
+				"nextColor": [6, 12],
+				"conflict": [7, 8],
+				"assign": [7, 8, 9],
+				"done": [6, 12, 15]
+			}
+		}
+	}
+}

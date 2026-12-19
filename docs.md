@@ -204,6 +204,9 @@ every algorithm (`compareWithFewest`).
 - Greedy Coloring (`greedyColoring.ts`) colors one node after the other in alphabetical order. Every node is a
 	`takeNode` step, a `neighborColored` or `neighborUncolored` step for each neighbor, a `firstTry` step and a `nextTry`
 	step for every further color, and an `assign` step.
+- Welsh–Powell (`welshPowell.ts`) sorts the nodes by degree and gives out one color after the other. Every color starts
+	with a `firstColor` or `nextColor` step, followed by a `conflict` or an `assign` step for every node left in the list.
+	A node that gets a color stays in the list until the end of the pass, like in the code.
 
 ### Pathfinding algorithms
 

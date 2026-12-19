@@ -45,6 +45,6 @@
 		"slug": "graphColoring",
 		"name": "Graph Coloring",
 		"description": "Algorithms that give every node of a graph a color so that connected nodes never share one, with as few colors as possible. The order in which the nodes are colored decides how many colors it takes.",
-		"algorithms": ["greedycoloring"]
+		"algorithms": ["greedycoloring", "welshpowell"]
 	}
 ]

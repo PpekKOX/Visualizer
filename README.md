@@ -63,6 +63,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Bin Packing        | First Fit                | O(n²)           | O(n)        |
 | Bin Packing        | First Fit Decreasing     | O(n²)           | O(n)        |
 | Graph Coloring     | Greedy Coloring          | O(V + E)        | O(V)        |
+| Graph Coloring     | Welsh–Powell             | O(k · (V + E))  | O(V)        |
 
 More algorithms are planned.
 
