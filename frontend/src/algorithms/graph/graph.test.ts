@@ -6,7 +6,7 @@ import { createGraphModule } from "./graphModule";
 import type { Graph, GraphStep } from "./graphState";
 import { kruskal, kruskalConfig } from "./kruskal";
 import { prim, primConfig } from "./prim";
-import { randomDag, randomDenseWeightedGraph, randomUndirectedGraph, randomWeightedGraph } from "./randomGraph";
+import { randomDag, randomDenseGraph, randomDenseWeightedGraph, randomUndirectedGraph, randomWeightedGraph } from "./randomGraph";
 import { topologicalSort, topologicalSortConfig } from "./topologicalSort";
 
 const dags = Array.from({ length: 200 }, randomDag);
@@ -103,6 +103,11 @@ describe("random graphs", () => {
 
 		for (const graph of denseGraphs) expect(isConnected(graph, graph.edges.map((_, edge) => edge))).toBe(true);
 		expect(average(denseGraphs)).toBeGreaterThan(average(undirectedGraphs));
+	});
+
+	it("dense: only has weights in the weighted version", () => {
+		expect(randomDenseGraph().weights).toBeUndefined();
+		expect(randomDenseWeightedGraph().weights).toBeDefined();
 	});
 
 	it("weighted: every edge has a weight from 1 to 9", () => {
