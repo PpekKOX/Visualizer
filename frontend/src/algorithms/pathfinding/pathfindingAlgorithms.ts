@@ -3,9 +3,11 @@ import { aStarConfig } from "./aStar";
 import { greedyBestFirstSearchConfig } from "./greedyBestFirstSearch";
 import { jumpPointSearchConfig } from "./jumpPointSearch";
 import { createPathfindingModule } from "./pathfindingModule";
+import { recursiveBacktrackerConfig } from "./recursiveBacktracker";
 
 export const algorithms = new Map<string, AlgorithmModule>([
 	["greedybestfirstsearch", createPathfindingModule(greedyBestFirstSearchConfig)],
 	["astar", createPathfindingModule(aStarConfig)],
 	["jumppointsearch", createPathfindingModule(jumpPointSearchConfig)],
+	["recursivebacktracker", createPathfindingModule(recursiveBacktrackerConfig)],
 ]);

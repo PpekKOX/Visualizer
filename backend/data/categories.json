@@ -20,8 +20,8 @@
 	{
 		"slug": "pathfindingAlgorithms",
 		"name": "Pathfinding Algorithms",
-		"description": "Algorithms that find a way from a start to a goal around walls, using a guess of the remaining distance to search in the right direction.",
-		"algorithms": ["greedybestfirstsearch", "astar", "jumppointsearch"]
+		"description": "Algorithms that find a way from a start to a goal around walls, using a guess of the remaining distance to search in the right direction, and algorithms that build random mazes.",
+		"algorithms": ["greedybestfirstsearch", "astar", "jumppointsearch", "recursivebacktracker"]
 	},
 	{
 		"slug": "backtrackingAlgorithms",

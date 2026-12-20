@@ -1,0 +1,126 @@
+{
+	"name": "Recursive Backtracker Maze",
+	"summary": "Builds a maze by carving its way from room to room at random and going back whenever it gets stuck.",
+	"description": [
+		"The Recursive Backtracker starts with a grid that is nothing but walls and carves a maze into it. The cells with an odd row and column can become rooms, so there is always one wall between two neighboring rooms. From the current room it picks one of the neighboring rooms that are still solid at random, carves the wall in between and calls itself for that room. If no solid room is left around it, the call ends and the room before it goes on.",
+		"This is a depth-first search on the rooms that checks their neighbors in random order. Every room is carved exactly once, and only together with a single wall. That makes the result a perfect maze: there is exactly one way between any two rooms, without loops and without closed areas. The search always goes on from the newest room, so it digs long, winding corridors. In the mazes here the way from S to G takes about 36 steps on average.",
+		"Every call carves one room and checks its neighbors again after each call it made, so this takes O(n) time for n rooms. If the maze becomes one long corridor, the call stack holds all n rooms at once. For very large mazes the rooms are usually kept in a list instead, because the call stack has a limit."
+	],
+	"complexity": { "best": "O(n)", "average": "O(n)", "worst": "O(n)", "space": "O(n)" },
+	"properties": [
+		{ "label": "n", "value": "Number of rooms" },
+		{ "label": "Based on", "value": "Depth-first search" },
+		{ "label": "Result", "value": "Perfect maze, no loops" },
+		{ "label": "Typical maze", "value": "Long corridors, few dead ends" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"const DIRECTIONS = [[-2, 0], [0, 2], [2, 0], [0, -2]];",
+				"",
+				"function createMaze(rows, cols) {",
+				"    const maze = Array.from({ length: rows }, () => Array(cols).fill(\"#\"));",
+				"    carve(maze, 1, 1);",
+				"    return maze;",
+				"}",
+				"",
+				"function carve(maze, row, col) {",
+				"    maze[row][col] = \" \";",
+				"",
+				"    while (true) {",
+				"        const rooms = [];",
+				"        for (const [dRow, dCol] of DIRECTIONS) {",
+				"            if (maze[row + dRow]?.[col + dCol] === \"#\") rooms.push([row + dRow, col + dCol]);",
+				"        }",
+				"        if (rooms.length === 0) return;",
+				"",
+				"        const next = rooms[Math.floor(Math.random() * rooms.length)];",
+				"        maze[(row + next[0]) / 2][(col + next[1]) / 2] = \" \";",
+				"        carve(maze, next[0], next[1]);",
+				"    }",
+				"}"
+			],
+			"steps": {
+				"init": [4, 5],
+				"visit": [10],
+				"chooseRoom": [13, 14, 15, 17, 19, 20, 21],
+				"deadEnd": [13, 14, 15, 17],
+				"done": [6]
+			}
+		},
+		"python": {
+			"lines": [
+				"import random",
+				"",
+				"DIRECTIONS = [(-2, 0), (0, 2), (2, 0), (0, -2)]",
+				"",
+				"def create_maze(rows, cols):",
+				"    maze = [[\"#\"] * cols for _ in range(rows)]",
+				"    carve(maze, 1, 1)",
+				"    return maze",
+				"",
+				"def carve(maze, row, col):",
+				"    maze[row][col] = \" \"",
+				"",
+				"    while True:",
+				"        rooms = []",
+				"        for d_row, d_col in DIRECTIONS:",
+				"            r, c = row + d_row, col + d_col",
+				"            if 0 < r < len(maze) and 0 < c < len(maze[0]) and maze[r][c] == \"#\":",
+				"                rooms.append((r, c))",
+				"        if not rooms:",
+				"            return",
+				"",
+				"        next_room = random.choice(rooms)",
+				"        maze[(row + next_room[0]) // 2][(col + next_room[1]) // 2] = \" \"",
+				"        carve(maze, next_room[0], next_room[1])"
+			],
+			"steps": {
+				"init": [6, 7],
+				"visit": [11],
+				"chooseRoom": [14, 15, 16, 17, 18, 19, 22, 23, 24],
+				"deadEnd": [14, 15, 16, 17, 19, 20],
+				"done": [8]
+			},
+			"identifiers": { "next": "next_room" }
+		},
+		"java": {
+			"lines": [
+				"static final int[][] DIRECTIONS = { { -2, 0 }, { 0, 2 }, { 2, 0 }, { 0, -2 } };",
+				"static final Random RANDOM = new Random();",
+				"",
+				"static char[][] createMaze(int rows, int cols) {",
+				"    char[][] maze = new char[rows][cols];",
+				"    for (char[] line : maze) Arrays.fill(line, '#');",
+				"    carve(maze, 1, 1);",
+				"    return maze;",
+				"}",
+				"",
+				"static void carve(char[][] maze, int row, int col) {",
+				"    maze[row][col] = ' ';",
+				"",
+				"    while (true) {",
+				"        List<int[]> rooms = new ArrayList<>();",
+				"        for (int[] direction : DIRECTIONS) {",
+				"            int r = row + direction[0];",
+				"            int c = col + direction[1];",
+				"            if (r > 0 && r < maze.length && c > 0 && c < maze[0].length && maze[r][c] == '#') rooms.add(new int[] { r, c });",
+				"        }",
+				"        if (rooms.isEmpty()) return;",
+				"",
+				"        int[] next = rooms.get(RANDOM.nextInt(rooms.size()));",
+				"        maze[(row + next[0]) / 2][(col + next[1]) / 2] = ' ';",
+				"        carve(maze, next[0], next[1]);",
+				"    }",
+				"}"
+			],
+			"steps": {
+				"init": [5, 6, 7],
+				"visit": [12],
+				"chooseRoom": [15, 16, 17, 18, 19, 21, 23, 24, 25],
+				"deadEnd": [15, 16, 17, 18, 19, 21],
+				"done": [8]
+			}
+		}
+	}
+}
