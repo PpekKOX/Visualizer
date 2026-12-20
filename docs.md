@@ -459,6 +459,7 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 		(`graph.test.ts`),
 	- random grids always have a path, A* always finds the shortest one, Greedy best-first search a valid one and Jump
 		Point Search the shortest one with diagonal steps (`pathfinding.test.ts`),
+	- a finished maze connects all rooms without a loop, and the backtracker keeps its call stack in sync (`maze.test.ts`),
 	- N-Queens and No-Three-in-Line find a valid solution for every size and keep the call stack in sync
 		(`backtracking.test.ts`),
 	- random Sudoku puzzles have exactly one solution, and the solver finds it without changing a given digit
