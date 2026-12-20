@@ -1,4 +1,4 @@
-import type { Variables } from "../types";
+import type { CallFrame, Variables } from "../types";
 import { cellLabel } from "./grid";
 import type { Grid, GridState, GridStep } from "./gridState";
 
@@ -7,7 +7,7 @@ export interface GridFocus {
 	neighbor?: number;
 }
 
-type Snapshot = Pick<GridState, "open" | "explored" | "scores">;
+type Snapshot = Pick<GridState, "open" | "explored"> & Partial<Pick<GridState, "path" | "scores" | "scanned">>;
 type RecordStep = (line: string, message: string, variables: Variables, focus?: GridFocus) => void;
 
 // The last cell with the lowest priority wins, like the `<=` in the code examples.
@@ -18,6 +18,7 @@ export function lowest(cells: number[], priority: (cell: number) => number): num
 export class GridTracer {
 	readonly steps: GridStep[] = [];
 	readonly path: number[] = [];
+	readonly callStack: CallFrame[] = [];
 
 	constructor(
 		readonly grid: Grid,
@@ -37,20 +38,22 @@ export class GridTracer {
 	}
 
 	record(line: string, message: string, variables: Variables, focus: GridFocus = {}): void {
-		const { open, explored, scores } = this.snapshot();
+		const { open, explored, path = this.path, scores = [], scanned = [] } = this.snapshot();
 
 		this.steps.push({
 			line,
 			message,
 			variables: structuredClone(this.path.length > 0 ? { ...variables, path: this.labels(this.path) } : variables),
+			callStack: structuredClone(this.callStack),
 			state: {
 				grid: this.grid,
 				current: focus.current ?? null,
 				neighbor: focus.neighbor ?? null,
 				open: [...open],
 				explored: [...explored],
-				path: [...this.path],
+				path: [...path],
 				scores: [...scores],
+				scanned: [...scanned],
 			},
 		});
 	}

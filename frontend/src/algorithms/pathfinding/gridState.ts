@@ -18,6 +18,7 @@ export interface GridState {
 	explored: number[];
 	path: number[];
 	scores: (number | null)[];
+	scanned: number[];
 }
 
 export type GridStep = Step<GridState>;

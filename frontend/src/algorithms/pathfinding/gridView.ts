@@ -4,7 +4,7 @@ import type { Visualizer } from "../types";
 import { colLabel, rowLabel } from "./grid";
 import type { Grid, GridState } from "./gridState";
 
-type CellStatus = "current" | "path" | "open" | "explored" | "wall" | "idle";
+type CellStatus = "current" | "path" | "open" | "explored" | "scanned" | "wall" | "idle";
 type Legend = Partial<Record<CellStatus | "neighbor", string>>;
 
 export interface GridViewOptions {
@@ -20,6 +20,7 @@ const CELL_COLORS: Record<CellStatus, { fill: string; bg: string }> = {
 	current: { fill: "fill-violet-400", bg: "bg-violet-400" },
 	open: { fill: "fill-amber-400", bg: "bg-amber-400" },
 	explored: { fill: "fill-sky-500", bg: "bg-sky-500" },
+	scanned: { fill: "fill-cyan-900", bg: "bg-cyan-900" },
 	path: { fill: "fill-emerald-500", bg: "bg-emerald-500" },
 	wall: { fill: "fill-slate-500", bg: "bg-slate-500" },
 	idle: { fill: "fill-slate-800", bg: "bg-slate-800" },
@@ -45,6 +46,7 @@ function cellStatus(state: GridState, cell: number): CellStatus {
 	if (state.path.includes(cell)) return "path";
 	if (state.open.includes(cell)) return "open";
 	if (state.explored.includes(cell)) return "explored";
+	if (state.scanned.includes(cell)) return "scanned";
 
 	return state.grid.walls[cell] ? "wall" : "idle";
 }
@@ -99,7 +101,7 @@ export class GridView implements Visualizer<GridState> {
 			const status = cellStatus(state, index);
 			const marker = index === start ? "S" : index === goal ? "G" : null;
 			const score = String((this.compact ? null : state.scores[index]) ?? "");
-			const textColor = ["idle", "wall"].includes(status) ? "fill-slate-200" : "fill-slate-950";
+			const textColor = ["idle", "wall", "scanned"].includes(status) ? "fill-slate-200" : "fill-slate-950";
 			const font = marker ? "font-display text-[4.5px] font-bold" : `font-mono font-semibold ${score.length > 3 ? "text-[2.6px]" : "text-[3px]"}`;
 
 			rect.setAttribute("class", `transition-colors duration-200 ${CELL_COLORS[status].fill} ${index === state.neighbor ? "stroke-rose-500" : "stroke-transparent"}`);

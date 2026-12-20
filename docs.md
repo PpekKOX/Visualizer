@@ -227,7 +227,8 @@ last wins (`lowest` in `pathfinding/gridTracer.ts`, the `<=` in the code), so th
 path instead of spreading out. Picking a cell and taking it out of the open list is a single step (`pickCell`),
 which keeps A* at about 135 steps on average. `GridTracer` records the steps like `GraphTracer`: a function returns
 the open list, the explored cells and the number shown in every cell (`scores`), and `trace.tracePath(parent, record)`
-follows the parents back from the goal. Once the path has a cell, every step also gets the `path` variable.
+follows the parents back from the goal. Once the path has a cell, every step also gets the `path` variable. Recursive
+algorithms push and pop their frames on `trace.callStack`.
 
 `GridView` draws the state as SVG, walls in grey and the start and the goal as S and G:
 
