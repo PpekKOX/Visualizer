@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cellLabel, freeNeighbors, stepsFromStart } from "./grid";
 import type { Grid, GridStep } from "./gridState";
 import { countRooms, passages, solidGrid, solveMaze } from "./maze";
+import { randomizedPrim, randomizedPrimConfig } from "./randomizedPrim";
 import { createPathfindingModule } from "./pathfindingModule";
 import { recursiveBacktracker, recursiveBacktrackerConfig } from "./recursiveBacktracker";
 
@@ -41,6 +42,7 @@ describe("maze grid", () => {
 
 describe.each([
 	["recursiveBacktracker", recursiveBacktracker, recursiveBacktrackerConfig],
+	["randomizedPrim", randomizedPrim, randomizedPrimConfig],
 ])("%s", (_name, build, config) => {
 	const runs = Array.from({ length: RUNS }, () => build(grid));
 
@@ -116,5 +118,36 @@ describe("recursiveBacktracker", () => {
 
 		// The first solid room is up, then right, then down, then left.
 		expect(rooms.slice(0, 10)).toEqual(["1,1", "1,3", "1,5", "1,7", "1,9", "1,11", "1,13", "1,15", "3,15", "5,15"]);
+	});
+});
+
+describe("randomizedPrim", () => {
+	it("takes every wall between two rooms out of the list exactly once", () => {
+		const steps = randomizedPrim(grid);
+		const picked = steps.filter((step) => step.line === "carveWall" || step.line === "skipWall").map((step) => step.state.current);
+
+		expect(picked).toHaveLength(52);
+		expect(new Set(picked).size).toBe(52);
+		expect(count(steps, "carveWall")).toBe(31);
+		expect(count(steps, "addRoom")).toBe(32);
+	});
+
+	it("only keeps walls next to the maze in the list and shows them on the grid", () => {
+		for (const { line, variables, state } of randomizedPrim(grid)) {
+			if (line === "done") continue;
+			expect(variables.walls).toEqual(state.open.map((cell) => cellLabel(grid, cell)));
+			for (const wall of state.open) {
+				expect(state.explored).not.toContain(wall);
+				expect([1, -1, grid.cols, -grid.cols].some((offset) => state.explored.includes(wall + offset))).toBe(true);
+			}
+		}
+	});
+
+	it("carves a wall only if the room behind it is still solid", () => {
+		const steps = randomizedPrim(grid);
+		steps.forEach((step, index) => {
+			if (step.line !== "carveWall" && step.line !== "skipWall") return;
+			expect(steps[index - 1].state.explored.includes(step.state.neighbor!)).toBe(step.line === "skipWall");
+		});
 	});
 });
