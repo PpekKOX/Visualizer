@@ -1,0 +1,132 @@
+{
+	"name": "Randomized Prim's Maze",
+	"summary": "Grows a maze from a single room by carving random walls between the maze and the rooms around it.",
+	"description": [
+		"Randomized Prim's algorithm starts with a grid that is nothing but walls and a single room. The cells with an odd row and column can become rooms, so there is always one wall between two neighboring rooms. The list walls holds every wall with a room of the maze on one side and a solid room on the other. In every round a random wall is taken out of the list. If the room behind it is still solid, the wall is carved, the room joins the maze and adds its own walls to the list. Otherwise the maze has reached that room another way in the meantime, so the wall stays.",
+		"This is Prim's algorithm for minimum spanning trees with rooms as nodes and walls as edges. Where Prim takes the lightest edge, this version simply takes a random one. The result is a spanning tree as well, so it is a perfect maze: there is exactly one way between any two rooms, without loops and without closed areas. The maze grows in all directions at once, which gives it many short dead ends: about a third of the rooms here, twice as many as with the Recursive Backtracker.",
+		"Every wall between two rooms is in the list exactly once, so there are O(n) rounds for n rooms. Taking a wall out of the middle of a list moves all the walls after it, so this simple version takes O(n²) time. Swapping the wall with the last one first and then removing it at the end brings that down to O(n)."
+	],
+	"complexity": { "best": "O(n)", "average": "O(n²)", "worst": "O(n²)", "space": "O(n)" },
+	"properties": [
+		{ "label": "n", "value": "Number of rooms" },
+		{ "label": "Based on", "value": "Prim's algorithm" },
+		{ "label": "Result", "value": "Perfect maze, no loops" },
+		{ "label": "Typical maze", "value": "Short corridors, many dead ends" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"const DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];",
+				"",
+				"function createMaze(rows, cols) {",
+				"    const maze = Array.from({ length: rows }, () => Array(cols).fill(\"#\"));",
+				"    const walls = [];",
+				"    addRoom(maze, walls, 1, 1);",
+				"",
+				"    while (walls.length > 0) {",
+				"        const index = Math.floor(Math.random() * walls.length);",
+				"        const [wall, room] = walls.splice(index, 1)[0];",
+				"        if (maze[room[0]][room[1]] === \"#\") {",
+				"            maze[wall[0]][wall[1]] = \" \";",
+				"            addRoom(maze, walls, room[0], room[1]);",
+				"        }",
+				"    }",
+				"",
+				"    return maze;",
+				"}",
+				"",
+				"function addRoom(maze, walls, row, col) {",
+				"    maze[row][col] = \" \";",
+				"    for (const [dRow, dCol] of DIRECTIONS) {",
+				"        const wall = [row + dRow, col + dCol];",
+				"        const room = [row + 2 * dRow, col + 2 * dCol];",
+				"        if (maze[room[0]]?.[room[1]] === \"#\") walls.push([wall, room]);",
+				"    }",
+				"}"
+			],
+			"steps": {
+				"init": [4, 5],
+				"addRoom": [21, 22, 23, 24, 25],
+				"carveWall": [8, 9, 10, 11, 12],
+				"skipWall": [8, 9, 10, 11],
+				"done": [8, 17]
+			}
+		},
+		"python": {
+			"lines": [
+				"import random",
+				"",
+				"DIRECTIONS = [(-1, 0), (0, 1), (1, 0), (0, -1)]",
+				"",
+				"def create_maze(rows, cols):",
+				"    maze = [[\"#\"] * cols for _ in range(rows)]",
+				"    walls = []",
+				"    add_room(maze, walls, 1, 1)",
+				"",
+				"    while walls:",
+				"        wall, room = walls.pop(random.randrange(len(walls)))",
+				"        if maze[room[0]][room[1]] == \"#\":",
+				"            maze[wall[0]][wall[1]] = \" \"",
+				"            add_room(maze, walls, room[0], room[1])",
+				"",
+				"    return maze",
+				"",
+				"def add_room(maze, walls, row, col):",
+				"    maze[row][col] = \" \"",
+				"    for d_row, d_col in DIRECTIONS:",
+				"        wall = (row + d_row, col + d_col)",
+				"        r, c = row + 2 * d_row, col + 2 * d_col",
+				"        if 0 < r < len(maze) and 0 < c < len(maze[0]) and maze[r][c] == \"#\":",
+				"            walls.append((wall, (r, c)))"
+			],
+			"steps": {
+				"init": [6, 7],
+				"addRoom": [19, 20, 21, 22, 23, 24],
+				"carveWall": [10, 11, 12, 13],
+				"skipWall": [10, 11, 12],
+				"done": [10, 16]
+			}
+		},
+		"java": {
+			"lines": [
+				"static final int[][] DIRECTIONS = { { -1, 0 }, { 0, 1 }, { 1, 0 }, { 0, -1 } };",
+				"static final Random RANDOM = new Random();",
+				"",
+				"static char[][] createMaze(int rows, int cols) {",
+				"    char[][] maze = new char[rows][cols];",
+				"    for (char[] line : maze) Arrays.fill(line, '#');",
+				"    List<int[][]> walls = new ArrayList<>();",
+				"    addRoom(maze, walls, 1, 1);",
+				"",
+				"    while (!walls.isEmpty()) {",
+				"        int[][] next = walls.remove(RANDOM.nextInt(walls.size()));",
+				"        int[] wall = next[0], room = next[1];",
+				"        if (maze[room[0]][room[1]] == '#') {",
+				"            maze[wall[0]][wall[1]] = ' ';",
+				"            addRoom(maze, walls, room[0], room[1]);",
+				"        }",
+				"    }",
+				"",
+				"    return maze;",
+				"}",
+				"",
+				"static void addRoom(char[][] maze, List<int[][]> walls, int row, int col) {",
+				"    maze[row][col] = ' ';",
+				"    for (int[] direction : DIRECTIONS) {",
+				"        int[] wall = { row + direction[0], col + direction[1] };",
+				"        int r = row + 2 * direction[0];",
+				"        int c = col + 2 * direction[1];",
+				"        if (r > 0 && r < maze.length && c > 0 && c < maze[0].length && maze[r][c] == '#') walls.add(new int[][] { wall, { r, c } });",
+				"    }",
+				"}"
+			],
+			"steps": {
+				"init": [5, 6, 7],
+				"addRoom": [23, 24, 25, 26, 27, 28],
+				"carveWall": [10, 11, 12, 13, 14],
+				"skipWall": [10, 11, 12, 13],
+				"done": [10, 19]
+			}
+		}
+	}
+}

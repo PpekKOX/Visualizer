@@ -54,6 +54,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Pathfinding        | A* Search                  | O(V²)           | O(V)        |
 | Pathfinding        | Jump Point Search          | O(V²)           | O(V)        |
 | Pathfinding        | Recursive Backtracker Maze | O(n)            | O(n)        |
+| Pathfinding        | Randomized Prim's Maze     | O(n²)           | O(n)        |
 | Backtracking       | N-Queens                   | O(n!)           | O(n)        |
 | Backtracking       | No-Three-in-Line           | O(n²ⁿ)          | O(n)        |
 | Backtracking       | Sudoku Solver              | O(9ⁿ)           | O(n)        |

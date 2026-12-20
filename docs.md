@@ -254,11 +254,12 @@ and explored cells are only jump points, and `fillPath` adds the cells in betwee
 sums of √2, so two equally long ways can differ by a rounding error. The generator compares them exactly like the code
 examples do, and the message of `savePoint` says so when only a rounding error made a way shorter.
 
-**Recursive Backtracker** builds a maze instead of searching one. `solidGrid()` (`pathfinding/maze.ts`) is a 9 × 17
-grid that is all walls. The cells with an odd row and column are the rooms, and `passages(grid, room)` lists the rooms
-around a room with the wall in between. The grid never changes: carved cells are the `explored` ones, and `open` holds
-the way back to S. The last step uses `solveMaze` to show the only way from S to G. The generator takes an optional
-`pick` function instead of the random choice, so that a run can be repeated.
+**Recursive Backtracker** and **Randomized Prim** build a maze instead of searching one. `solidGrid()`
+(`pathfinding/maze.ts`) is a 9 × 17 grid that is all walls. The cells with an odd row and column are the rooms, and
+`passages(grid, room)` lists the rooms around a room with the wall in between. The grid never changes: carved cells
+are the `explored` ones, and `open` holds the way back to S for the backtracker and the wall list for Prim. The last
+step uses `solveMaze` to show the only way from S to G. Both generators take an optional `pick` function instead of
+the random choice, so that a run can be repeated.
 
 ### Backtracking algorithms
 

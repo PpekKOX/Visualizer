@@ -41,6 +41,7 @@ describe("API", () => {
 			"astar",
 			"jumppointsearch",
 			"recursivebacktracker",
+			"randomizedprim",
 		]);
 		expect(response.body[4].slug).toBe("backtrackingAlgorithms");
 		expect(response.body[4].algorithms.map((a: { slug: string }) => a.slug)).toEqual(["nqueens", "nothreeinline", "sudokusolver", "knightstour"]);
