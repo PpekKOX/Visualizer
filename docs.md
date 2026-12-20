@@ -217,12 +217,12 @@ code calculates with them. `randomGrid()` (`pathfinding/randomGrid.ts`) draws a 
 grid, with the start in the first column and the goal in the last one. It tries again until a path exists that is
 longer than the Manhattan distance, so a wall is always in the way.
 
-The code examples get the grid as a graph (`graph[cell]` lists the free neighbors up, right, down and left) and a
-map `h` with the Manhattan distance from every cell to the goal. `pathfinding/grid.ts` has the same helpers for the
-step generators (`freeNeighbors`, `manhattan`) and `stepsFromStart`, a breadth-first search that the tests and the
-last message of Greedy best-first search use as the real shortest distance.
+The code examples of A* and Greedy get the grid as a graph (`graph[cell]` lists the free neighbors up, right, down and
+left) and a map `h` with the Manhattan distance from every cell to the goal. `pathfinding/grid.ts` has the same
+helpers for the step generators (`freeNeighbors`, `manhattan`) and `stepsFromStart`, a breadth-first search that the
+tests and the last message of Greedy best-first search use as the real shortest distance.
 
-Both algorithms pick the open cell with the lowest priority (f = g + h for A*, h for Greedy). On a tie the cell added
+A* and Greedy pick the open cell with the lowest priority (f = g + h for A*, h for Greedy). On a tie the cell added
 last wins (`lowest` in `pathfinding/gridTracer.ts`, the `<=` in the code), so the search keeps following its newest
 path instead of spreading out. Picking a cell and taking it out of the open list is a single step (`pickCell`),
 which keeps A* at about 135 steps on average. `GridTracer` records the steps like `GraphTracer`: a function returns
@@ -232,18 +232,27 @@ algorithms push and pop their frames on `trace.callStack`.
 
 `GridView` draws the state as SVG, walls in grey and the start and the goal as S and G:
 
-| State      | Shown as                                                                 |
-| ---------- | ------------------------------------------------------------------------ |
-| `current`  | violet cell                                                              |
-| `open`     | amber cells (the open list)                                              |
-| `explored` | blue cells, already taken out of the open list                           |
-| `path`     | green cells                                                              |
-| `neighbor` | red outline around the neighbor that is being checked                    |
-| `scores`   | number in a cell, f for A* and h for Greedy (hidden in the compact view) |
+| State      | Shown as                                                                   |
+| ---------- | -------------------------------------------------------------------------- |
+| `current`  | violet cell                                                                |
+| `open`     | amber cells (the open list)                                                |
+| `explored` | blue cells, already taken out of the open list                             |
+| `path`     | green cells                                                                |
+| `scanned`  | dark cyan cells, looked at by the current jump (Jump Point Search)         |
+| `neighbor` | red outline around the neighbor that is being checked                      |
+| `scores`   | number in a cell, f for A* and JPS, h for Greedy (not in the compact view) |
 
 Every pathfinding algorithm exports a `PathfindingConfig` (e.g. `aStarConfig`) with its step generator, the sound of
 each step key and the name of the number in the cells (`view.score`). `createGrid` replaces `randomGrid`, and
 `view.legend` and `view.note` replace the texts below the grid if the colors mean something else.
+
+**Jump Point Search** (JPS) is the original algorithm from 2011: it moves in eight directions, a diagonal step costs
+√2, and it may pass the corner of a wall diagonally. Its code gets the grid itself (`grid[row][col]`, a space is a
+free cell) instead of a graph. The step generator reports a whole jump as one step, whose key says why the jump
+stopped (`jumpToGoal`, `jumpToForced`, `jumpToTurn` or `deadEnd`), and `scanned` shows every cell it looked at. Open
+and explored cells are only jump points, and `fillPath` adds the cells in between to the green path. The distances are
+sums of √2, so two equally long ways can differ by a rounding error. The generator compares them exactly like the code
+examples do, and the message of `savePoint` says so when only a rounding error made a way shorter.
 
 ### Backtracking algorithms
 

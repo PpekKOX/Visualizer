@@ -52,6 +52,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Graph              | Kruskal's Algorithm      | O(E log E)      | O(V + E)    |
 | Pathfinding        | Greedy Best-First Search | O(V²)           | O(V)        |
 | Pathfinding        | A* Search                | O(V²)           | O(V)        |
+| Pathfinding        | Jump Point Search        | O(V²)           | O(V)        |
 | Backtracking       | N-Queens                 | O(n!)           | O(n)        |
 | Backtracking       | No-Three-in-Line         | O(n²ⁿ)          | O(n)        |
 | Backtracking       | Sudoku Solver            | O(9ⁿ)           | O(n)        |
