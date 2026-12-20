@@ -451,8 +451,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	- random graphs have the promised shape and every graph algorithm returns a correct result, e.g. Dijkstra the
 		true shortest distances and Prim and Kruskal a minimum spanning tree, checked against every possible tree
 		(`graph.test.ts`),
-	- random grids always have a path, A* always finds the shortest one and Greedy best-first search a valid one
-		(`pathfinding.test.ts`),
+	- random grids always have a path, A* always finds the shortest one, Greedy best-first search a valid one and Jump
+		Point Search the shortest one with diagonal steps (`pathfinding.test.ts`),
 	- N-Queens and No-Three-in-Line find a valid solution for every size and keep the call stack in sync
 		(`backtracking.test.ts`),
 	- random Sudoku puzzles have exactly one solution, and the solver finds it without changing a given digit

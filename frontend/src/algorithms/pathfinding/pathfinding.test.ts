@@ -3,6 +3,7 @@ import { aStar, aStarConfig } from "./aStar";
 import { cellLabel, freeNeighbors, manhattan, stepsFromStart } from "./grid";
 import type { Grid, GridStep } from "./gridState";
 import { greedyBestFirstSearch, greedyBestFirstSearchConfig } from "./greedyBestFirstSearch";
+import { distance, jumpPointSearch, jumpPointSearchConfig } from "./jumpPointSearch";
 import { createPathfindingModule } from "./pathfindingModule";
 import { randomGrid } from "./randomGrid";
 
@@ -22,9 +23,33 @@ const labelsOf = (grid: Grid, cells: number[]) => cells.map((cell) => cellLabel(
 const count = (steps: GridStep[], line: string) => steps.filter((step) => step.line === line).length;
 const pathOf = (steps: GridStep[]) => steps.at(-1)!.state.path;
 
+// Bellman-Ford with diagonal steps: the length of the shortest path, Infinity if there is none.
+function shortestWithDiagonals(grid: Grid): number {
+	const free = grid.walls.flatMap((wall, cell) => (wall ? [] : [cell]));
+	const edges = free.flatMap((a) => free.filter((b) => a !== b && distance(grid, a, b) < 1.5).map((b) => [a, b]));
+	const length = grid.walls.map((_, cell) => (cell === grid.start ? 0 : Infinity));
+
+	for (let changed = true; changed; ) {
+		changed = false;
+		for (const [a, b] of edges) {
+			const next = length[a] + distance(grid, a, b);
+			if (next < length[b] - 1e-9) {
+				length[b] = next;
+				changed = true;
+			}
+		}
+	}
+
+	return length[grid.goal];
+}
+
 describe("grid", () => {
 	it("names the cells with a column letter and a row number", () => {
 		expect(labelsOf(OPEN_GRID, [0, 2, 3, 8])).toEqual(["A1", "C1", "A2", "C3"]);
+	});
+
+	it("names the cells with their row and column if the code uses coordinates", () => {
+		expect(labelsOf({ ...OPEN_GRID, coordinates: true }, [0, 2, 3, 8])).toEqual(["(0, 0)", "(0, 2)", "(1, 0)", "(2, 2)"]);
 	});
 
 	it("lists the free neighbors up, right, down and left", () => {
@@ -127,13 +152,75 @@ describe("greedyBestFirstSearch", () => {
 	});
 });
 
+describe("jumpPointSearch", () => {
+	const withCoordinates = (...rows: string[]): Grid => ({ ...gridOf(...rows), coordinates: true });
+	const messagesOf = (grid: Grid) => jumpPointSearch(grid).map((step) => step.message).join(" ");
+
+	it("finds a shortest path with diagonal steps", () => {
+		for (const grid of grids) {
+			const path = pathOf(jumpPointSearch(grid));
+			const lengths = path.slice(1).map((cell, index) => distance(grid, path[index], cell));
+
+			expect([path[0], path.at(-1)]).toEqual([grid.start, grid.goal]);
+			expect(path.some((cell) => grid.walls[cell])).toBe(false);
+			expect(Math.max(...lengths)).toBeLessThan(1.5);
+			expect(lengths.reduce((sum, length) => sum + length, 0)).toBeCloseTo(shortestWithDiagonals(grid));
+		}
+	});
+
+	it("crosses an open grid in a single jump", () => {
+		const steps = jumpPointSearch({ ...OPEN_GRID, coordinates: true });
+
+		expect(steps.at(-1)!.variables.path).toEqual(["(0, 0)", "(2, 2)"]);
+		expect(pathOf(steps)).toEqual([0, 4, 8]);
+		expect(count(steps, "jumpToGoal")).toBe(1);
+	});
+
+	it("stops at the end of a wall and only goes on in the same and in the forced direction", () => {
+		const steps = jumpPointSearch(withCoordinates("..#..", "S...G"));
+		const forced = steps.find((step) => step.line === "jumpToForced")!;
+		const prune = steps.find((step) => step.line === "pruneDirections")!;
+
+		expect(forced.variables).toMatchObject({ cell: "(1, 0)", dRow: 0, dCol: 1, next: "(1, 2)" });
+		expect(forced.message).toContain("because of the wall (0, 2): the shortest way to (0, 3) behind it leads through (1, 2)");
+		expect(prune.message).toContain("so only go on right.");
+		expect(prune.message).toContain("The wall (0, 2) forces the direction up-right as well.");
+	});
+
+	it("stops on a diagonal where a straight jump finds a jump point", () => {
+		const turn = jumpPointSearch(withCoordinates("S....", ".....", "....G")).find((step) => step.line === "jumpToTurn")!;
+
+		expect(turn.variables).toMatchObject({ dRow: 1, dCol: 1, next: "(2, 2)" });
+		expect(turn.message).toContain("a straight jump right from there finds (2, 4)");
+	});
+
+	it("adds far fewer cells to the open list than it checks", () => {
+		for (const grid of grids) {
+			const { open, explored } = jumpPointSearch(grid).at(-1)!.state;
+			expect(open.length + explored.length).toBeLessThan(grid.walls.filter((wall) => !wall).length);
+		}
+	});
+
+	it("updates a jump point on a shorter way and explains a rounding error", () => {
+		expect(messagesOf(withCoordinates("S...#", "#.#.#", "...#G"))).toContain("instead of");
+		expect(messagesOf(withCoordinates("S##...", "...#..", "#...#G"))).toContain("tiny rounding error");
+	});
+
+	it("reports that no path exists when the goal is walled in", () => {
+		const last = jumpPointSearch(withCoordinates("S.#.", "..#G")).at(-1)!;
+		expect(last.line).toBe("noPath");
+		expect(last.state.path).toEqual([]);
+	});
+});
+
 describe("pathfinding modules", () => {
 	it.each([
 		["greedyBestFirstSearch", greedyBestFirstSearchConfig],
 		["aStar", aStarConfig],
+		["jumpPointSearch", jumpPointSearchConfig],
 	] as const)("%s: every step key with a sound exists and gets its sound", (_name, config) => {
 		const module = createPathfindingModule(config);
-		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();
+		const steps = Array.from({ length: 100 }, () => module.generateSteps()).flat();
 		const lines = new Set(steps.map((step) => step.line));
 
 		expect(Object.keys(config.actions).every((line) => lines.has(line))).toBe(true);
