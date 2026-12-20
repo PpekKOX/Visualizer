@@ -254,6 +254,10 @@ and explored cells are only jump points, and `fillPath` adds the cells in betwee
 sums of √2, so two equally long ways can differ by a rounding error. The generator compares them exactly like the code
 examples do, and the message of `savePoint` says so when only a rounding error made a way shorter.
 
+`solidGrid()` (`pathfinding/maze.ts`) is a 9 × 17 grid that is all walls, for algorithms that build a maze. The cells
+with an odd row and column are the rooms, and `passages(grid, room)` lists the rooms around a room with the wall in
+between. `solveMaze` finds the only way from S to G in a finished maze.
+
 ### Backtracking algorithms
 
 N-Queens (`backtracking/nQueens.ts`) runs on a board of a random size from 4 × 4 to 6 × 6 (`randomBoardSize`): 6 × 6
