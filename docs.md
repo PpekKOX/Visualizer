@@ -240,8 +240,9 @@ follows the parents back from the goal. Once the path has a cell, every step als
 | `neighbor` | red outline around the neighbor that is being checked                    |
 | `scores`   | number in a cell, f for A* and h for Greedy (hidden in the compact view) |
 
-Every pathfinding algorithm exports a `PathfindingConfig` (e.g. `aStarConfig`) with its step generator, the sound
-of each step key and the name of the number in the cells (`view.score`).
+Every pathfinding algorithm exports a `PathfindingConfig` (e.g. `aStarConfig`) with its step generator, the sound of
+each step key and the name of the number in the cells (`view.score`). `createGrid` replaces `randomGrid`, and
+`view.legend` and `view.note` replace the texts below the grid if the colors mean something else.
 
 ### Backtracking algorithms
 

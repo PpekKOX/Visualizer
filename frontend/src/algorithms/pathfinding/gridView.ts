@@ -4,11 +4,14 @@ import type { Visualizer } from "../types";
 import { colLabel, rowLabel } from "./grid";
 import type { Grid, GridState } from "./gridState";
 
-export interface GridViewOptions {
-	score: string;
-}
-
 type CellStatus = "current" | "path" | "open" | "explored" | "wall" | "idle";
+type Legend = Partial<Record<CellStatus | "neighbor", string>>;
+
+export interface GridViewOptions {
+	score?: string;
+	legend?: Legend;
+	note?: string;
+}
 
 const CELL = 8;
 const GAP = 0.8;
@@ -21,14 +24,21 @@ const CELL_COLORS: Record<CellStatus, { fill: string; bg: string }> = {
 	wall: { fill: "fill-slate-500", bg: "bg-slate-500" },
 	idle: { fill: "fill-slate-800", bg: "bg-slate-800" },
 };
-const LEGEND: LegendItem[] = [
-	{ label: "Current cell", color: CELL_COLORS.current.bg },
-	{ label: "Open list", color: CELL_COLORS.open.bg },
-	{ label: "Explored", color: CELL_COLORS.explored.bg },
-	{ label: "Path", color: CELL_COLORS.path.bg },
-	{ label: "Wall", color: CELL_COLORS.wall.bg },
-	{ label: "Neighbor in focus", color: "border-2 border-rose-500" },
-];
+const SEARCH_LEGEND: Legend = {
+	current: "Current cell",
+	open: "Open list",
+	explored: "Explored",
+	path: "Path",
+	wall: "Wall",
+	neighbor: "Neighbor in focus",
+};
+
+function legendItems(legend: Legend): LegendItem[] {
+	return (Object.keys(legend) as (keyof Legend)[]).map((key) => ({
+		label: legend[key]!,
+		color: key === "neighbor" ? "border-2 border-rose-500" : CELL_COLORS[key].bg,
+	}));
+}
 
 function cellStatus(state: GridState, cell: number): CellStatus {
 	if (cell === state.current) return "current";
@@ -67,14 +77,15 @@ export class GridView implements Visualizer<GridState> {
 	private cells: SVGGElement[] = [];
 
 	constructor(
-		options: GridViewOptions,
+		{ score, legend = SEARCH_LEGEND, note = "S is the start and G the goal." }: GridViewOptions,
 		private readonly compact = false,
 	) {
+		const scoreNote = score ? ` The number in a cell is its ${score}.` : "";
 		this.element = fromHtml(`
 			<div class="${compact ? "h-full" : ""}">
 				<svg class="${compact ? "h-full w-full" : "h-56 w-full sm:h-72"}" aria-hidden="true"></svg>
-				${compact ? "" : legendHtml(LEGEND)}
-				${compact ? "" : `<p class="mt-2 text-center text-xs text-slate-500">S is the start and G the goal. The number in a cell is its ${escapeHtml(options.score)}.</p>`}
+				${compact ? "" : legendHtml(legendItems(legend))}
+				${compact ? "" : `<p class="mt-2 text-center text-xs text-slate-500">${escapeHtml(note + scoreNote)}</p>`}
 			</div>`);
 		this.svg = this.element.querySelector("svg")!;
 	}
@@ -87,13 +98,13 @@ export class GridView implements Visualizer<GridState> {
 			const [rect, text] = cell.children;
 			const status = cellStatus(state, index);
 			const marker = index === start ? "S" : index === goal ? "G" : null;
-			const score = this.compact ? null : state.scores[index];
-			const textColor = status === "idle" || status === "wall" ? "fill-slate-200" : "fill-slate-950";
-			const font = marker ? "font-display text-[4.5px] font-bold" : "font-mono text-[3px] font-semibold";
+			const score = String((this.compact ? null : state.scores[index]) ?? "");
+			const textColor = ["idle", "wall"].includes(status) ? "fill-slate-200" : "fill-slate-950";
+			const font = marker ? "font-display text-[4.5px] font-bold" : `font-mono font-semibold ${score.length > 3 ? "text-[2.6px]" : "text-[3px]"}`;
 
 			rect.setAttribute("class", `transition-colors duration-200 ${CELL_COLORS[status].fill} ${index === state.neighbor ? "stroke-rose-500" : "stroke-transparent"}`);
 			text.setAttribute("class", `${font} ${textColor}`);
-			text.textContent = marker ?? (score === null ? "" : String(score));
+			text.textContent = marker ?? score;
 		});
 	}
 
