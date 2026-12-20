@@ -211,10 +211,11 @@ every algorithm (`compareWithFewest`).
 ### Pathfinding algorithms
 
 A `Grid` (`pathfinding/gridState.ts`) has `rows × cols` cells numbered row by row, the walls, a start and a goal.
-Cells are named like on a chess board, with a column letter and a row number (`C4`), and the view labels its axes
-the same way. `randomGrid()` (`pathfinding/randomGrid.ts`) draws a few random wall segments on a 12 × 6 grid, with
-the start in the first column and the goal in the last one. It tries again until a path exists that is longer than
-the Manhattan distance, so a wall is always in the way.
+Cells are named like on a chess board, with a column letter and a row number (`C4`), and the view labels its axes the
+same way. With `coordinates` set, cells and axes use the row and column instead, e.g. `(3, 2)`, for algorithms whose
+code calculates with them. `randomGrid()` (`pathfinding/randomGrid.ts`) draws a few random wall segments on a 12 × 6
+grid, with the start in the first column and the goal in the last one. It tries again until a path exists that is
+longer than the Manhattan distance, so a wall is always in the way.
 
 The code examples get the grid as a graph (`graph[cell]` lists the free neighbors up, right, down and left) and a
 map `h` with the Manhattan distance from every cell to the goal. `pathfinding/grid.ts` has the same helpers for the

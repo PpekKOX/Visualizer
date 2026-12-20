@@ -6,6 +6,8 @@ export interface Grid {
 	walls: boolean[];
 	start: number;
 	goal: number;
+	// Names the cells (row, col) instead of C4, for code that calculates with rows and columns.
+	coordinates?: boolean;
 }
 
 export interface GridState {

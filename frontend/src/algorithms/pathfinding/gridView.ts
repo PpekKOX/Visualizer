@@ -1,7 +1,7 @@
 import { escapeHtml, fromHtml } from "../../dom";
 import { legendHtml, type LegendItem } from "../legend";
 import type { Visualizer } from "../types";
-import { cellLabel } from "./grid";
+import { colLabel, rowLabel } from "./grid";
 import type { Grid, GridState } from "./gridState";
 
 export interface GridViewOptions {
@@ -42,8 +42,8 @@ function cellStatus(state: GridState, cell: number): CellStatus {
 function axisHtml(grid: Grid): string {
 	const text = (x: number, y: number, value: string) =>
 		`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="fill-slate-500 font-mono text-[3px]">${value}</text>`;
-	const columns = Array.from({ length: grid.cols }, (_, col) => text(col * CELL + CELL / 2, -AXIS / 2, cellLabel(grid, col).slice(0, 1)));
-	const rows = Array.from({ length: grid.rows }, (_, row) => text(-AXIS / 2, row * CELL + CELL / 2, cellLabel(grid, row * grid.cols).slice(1)));
+	const columns = Array.from({ length: grid.cols }, (_, col) => text(col * CELL + CELL / 2, -AXIS / 2, colLabel(grid, col)));
+	const rows = Array.from({ length: grid.rows }, (_, row) => text(-AXIS / 2, row * CELL + CELL / 2, rowLabel(grid, row)));
 
 	return columns.join("") + rows.join("");
 }

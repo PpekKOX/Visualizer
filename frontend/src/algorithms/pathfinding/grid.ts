@@ -8,8 +8,19 @@ const DIRECTIONS = [
 	[0, -1],
 ];
 
-export function cellLabel({ cols }: Grid, cell: number): string {
-	return `${String.fromCharCode(65 + (cell % cols))}${Math.floor(cell / cols) + 1}`;
+export function colLabel({ coordinates }: Grid, col: number): string {
+	return coordinates ? String(col) : String.fromCharCode(65 + col);
+}
+
+export function rowLabel({ coordinates }: Grid, row: number): string {
+	return String(coordinates ? row : row + 1);
+}
+
+export function cellLabel(grid: Grid, cell: number): string {
+	const row = rowLabel(grid, Math.floor(cell / grid.cols));
+	const col = colLabel(grid, cell % grid.cols);
+
+	return grid.coordinates ? `(${row}, ${col})` : `${col}${row}`;
 }
 
 export function freeNeighbors(grid: Grid, cell: number): number[] {
