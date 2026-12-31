@@ -6,13 +6,23 @@ import { createGraphModule } from "./graphModule";
 import type { Graph, GraphStep } from "./graphState";
 import { kruskal, kruskalConfig } from "./kruskal";
 import { prim, primConfig } from "./prim";
-import { randomDag, randomDenseGraph, randomDenseWeightedGraph, randomUndirectedGraph, randomWeightedGraph } from "./randomGraph";
+import {
+	randomDag,
+	randomDenseGraph,
+	randomDenseWeightedGraph,
+	randomFlowNetwork,
+	randomNegativeWeightedGraph,
+	randomUndirectedGraph,
+	randomWeightedGraph,
+} from "./randomGraph";
 import { topologicalSort, topologicalSortConfig } from "./topologicalSort";
 
 const dags = Array.from({ length: 200 }, randomDag);
 const undirectedGraphs = Array.from({ length: 200 }, () => randomUndirectedGraph());
 const weightedGraphs = Array.from({ length: 200 }, randomWeightedGraph);
 const denseGraphs = Array.from({ length: 200 }, randomDenseWeightedGraph);
+const negativeGraphs = Array.from({ length: 200 }, randomNegativeWeightedGraph);
+const networks = Array.from({ length: 200 }, randomFlowNetwork);
 
 function graphOf(labels: string, edges: string[], directed = true, weights?: number[]): Graph {
 	return {
@@ -69,6 +79,17 @@ function minimumSpanningWeight(graph: Graph): number {
 	return best;
 }
 
+function reachableFrom(graph: Graph, start: number): Set<number> {
+	const reached = new Set([start]);
+	for (let round = 0; round < graph.nodes.length; round++) {
+		for (const [from, to] of graph.edges) if (reached.has(from)) reached.add(to);
+	}
+
+	return reached;
+}
+
+const nodeOf = (graph: Graph, label: string) => graph.nodes.findIndex((node) => node.label === label);
+
 const treeWeight = (graph: Graph, step: GraphStep) => step.state.treeEdges.reduce((sum, edge) => sum + graph.weights![edge], 0);
 
 describe("random graphs", () => {
@@ -111,9 +132,39 @@ describe("random graphs", () => {
 	});
 
 	it("weighted: every edge has a weight from 1 to 9", () => {
-		for (const graph of [...weightedGraphs, ...denseGraphs]) {
+		for (const graph of [...weightedGraphs, ...denseGraphs, ...networks]) {
 			expect(graph.weights).toHaveLength(graph.edges.length);
 			expect(graph.weights!.every((weight) => Number.isInteger(weight) && weight >= 1 && weight <= 9)).toBe(true);
+		}
+	});
+
+	it("directed: A reaches every node, and no two nodes have edges in both directions", () => {
+		for (const graph of negativeGraphs) {
+			const pairs = graph.edges.map((edge) => [...edge].sort().join("-"));
+
+			expect(graph.directed).toBe(true);
+			expect(reachableFrom(graph, startOf(graph)).size).toBe(graph.nodes.length);
+			expect(new Set(pairs).size).toBe(pairs.length);
+		}
+	});
+
+	it("negative weights: three edges have a weight from -6 to -1, all others from 1 to 9", () => {
+		for (const graph of negativeGraphs) {
+			const weights = graph.weights!;
+			expect(weights.filter((weight) => weight < 0).every((weight) => Number.isInteger(weight) && weight >= -6)).toBe(true);
+			expect(weights.filter((weight) => weight < 0)).toHaveLength(3);
+			expect(weights.filter((weight) => weight > 0).every((weight) => Number.isInteger(weight) && weight <= 9)).toBe(true);
+		}
+	});
+
+	it("flow network: S is on the left, T on the right, and no edge leads into S or out of T", () => {
+		for (const graph of networks) {
+			const xs = graph.nodes.map((node) => node.x);
+			const [source, sink] = [nodeOf(graph, "S"), nodeOf(graph, "T")];
+
+			expect(graph.nodes.map((node) => node.label).sort()).toEqual(["A", "B", "C", "D", "E", "S", "T"]);
+			expect([graph.nodes[source].x, graph.nodes[sink].x]).toEqual([Math.min(...xs), Math.max(...xs)]);
+			expect(graph.edges.some(([from, to]) => to === source || from === sink)).toBe(false);
 		}
 	});
 });
