@@ -163,6 +163,9 @@ fixed layout of four columns:
 - `randomDenseWeightedGraph()` is the same graph with weights, so a minimum spanning tree has more edges to
 	choose from (Prim, Kruskal). Kruskal's config tries again until one of the edges it checks would close a cycle,
 	so every run shows a skipped edge.
+- `randomDirectedGraph()` gives every edge of the dense graph a direction. The edges a breadth-first search from A
+	uses point away from A, so A reaches every node, and the others get a random direction, so cycles are possible.
+- `randomNegativeWeightedGraph()` is that graph with weights, three of them from −6 to −1 (Bellman–Ford).
 
 The step generators use `GraphTracer` (`graph/graphTracer.ts`), the graph version of `SortTracer`. It gets a
 function that returns the algorithm's own lists (`waiting`, `done` and optional `badges` and `edgeLabels`), and

@@ -6,6 +6,8 @@ const EDGE_CHANCE = 0.5;
 const EXTRA_EDGE_CHANCE = 0.35;
 const DENSE_EXTRA_EDGE_CHANCE = 0.6;
 const MAX_WEIGHT = 9;
+const NEGATIVE_EDGES = 3;
+const MIN_NEGATIVE_WEIGHT = -6;
 const LAYOUT = [
 	{ x: 14, y: 14, column: 0 },
 	{ x: 14, y: 42, column: 0 },
@@ -93,4 +95,37 @@ export function randomWeightedGraph(): Graph {
 // More cycles give a minimum spanning tree more edges to choose from.
 export function randomDenseWeightedGraph(): Graph {
 	return withWeights(randomDenseGraph());
+}
+
+// A breadth-first search from A turns every edge it uses away from A, so A reaches every node.
+// The other edges get a random direction and can form cycles.
+export function randomDirectedGraph(): Graph {
+	const graph = randomDenseGraph();
+	const start = graph.nodes.findIndex((node) => node.label === "A");
+	const edges = graph.edges.map(([a, b]): [number, number] => (Math.random() < 0.5 ? [a, b] : [b, a]));
+	const reached = new Set([start]);
+	const queue = [start];
+
+	while (queue.length > 0) {
+		const node = queue.shift()!;
+		graph.edges.forEach(([a, b], edge) => {
+			const other = a === node ? b : b === node ? a : null;
+			if (other === null || reached.has(other)) return;
+			reached.add(other);
+			queue.push(other);
+			edges[edge] = [node, other];
+		});
+	}
+
+	return { ...graph, edges: sortedEdges(edges), directed: true };
+}
+
+// A few edges get a negative weight.
+export function randomNegativeWeightedGraph(): Graph {
+	const graph = withWeights(randomDirectedGraph());
+	for (const edge of shuffled(graph.edges.map((_, index) => index)).slice(0, NEGATIVE_EDGES)) {
+		graph.weights![edge] = MIN_NEGATIVE_WEIGHT + Math.floor(Math.random() * -MIN_NEGATIVE_WEIGHT);
+	}
+
+	return graph;
 }
