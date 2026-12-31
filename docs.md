@@ -200,6 +200,19 @@ those lists have the same colour as their node. `view.hideCurrent` leaves the cu
 algorithms that never have one, and an empty `lists` hides the lists. `view.note` adds a line under the legend that
 says what the numbers mean.
 
+### Bellman–Ford
+
+Bellman–Ford goes through the edges in the alphabetical order of their names ("A → B" before "A → C"), the same order
+as the code examples, for V − 1 rounds and stops after a round that changed nothing. `waiting` holds the nodes the
+current round changed, `treeEdges` the edge every node got its distance through, and `done` the reached nodes once
+the distances are final.
+
+Only about 3 % of the random graphs have a negative cycle, so `randomBellmanFordGraph()` first decides whether the run
+ends with one (about every fourth run) and tries new graphs until it does. A run without one needs at least two
+rounds and a negative edge on a shortest path, so the negative weights always matter. When the check after the
+last round finds an edge that still makes a distance shorter, the generator follows the parents back V times from
+there, which always ends on the cycle, and names the cycle and its total weight in the message.
+
 ### Graph Coloring
 
 The graph coloring algorithms reuse `GraphTracer`, `GraphView` and `createGraphModule` from the graph algorithms. When

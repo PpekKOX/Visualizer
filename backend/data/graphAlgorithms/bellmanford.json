@@ -1,0 +1,125 @@
+{
+	"name": "Bellman–Ford Algorithm",
+	"summary": "Finds the shortest paths from a start node even when some edges have negative weights, and detects negative cycles.",
+	"description": [
+		"The Bellman–Ford algorithm finds the shortest paths from a start node to every other node of a directed graph, just like Dijkstra's algorithm. Unlike Dijkstra's algorithm, it still works when some edges have negative weights, for example costs that can also be a gain. It is named after Richard Bellman and Lester Ford Jr., who published it in the 1950s.",
+		"It does not pick the next node cleverly. It simply goes through all edges in a fixed order, here alphabetical, and relaxes each one: if the way through the edge is shorter than the distance of its end so far, that distance gets updated. After the first round every shortest path with one edge is known, after the second every one with two edges, and so on. A shortest path never visits a node twice, so it has at most V − 1 edges, and V − 1 rounds are always enough. If a round changes nothing, no later round would either, so the algorithm stops early.",
+		"A negative cycle, a cycle whose weights add up to less than 0, makes shortest paths meaningless: every lap around it makes the way shorter. That is why Bellman–Ford checks every edge once more after V − 1 rounds. If one of them can still shorten a distance, there must be such a cycle, and the algorithm reports it instead of wrong distances. About every fourth graph here has one. Every round looks at all E edges, so the algorithm takes O(V · E) time, more than Dijkstra's algorithm, but it only needs the list of edges. Network routing protocols such as RIP are based on it."
+	],
+	"complexity": { "best": "O(E)", "average": "O(V · E)", "worst": "O(V · E)", "space": "O(V)" },
+	"properties": [
+		{ "label": "Edge weights", "value": "Negative allowed" },
+		{ "label": "Detects negative cycles", "value": "Yes" },
+		{ "label": "Finds shortest paths", "value": "Yes, from the start to every node" }
+	],
+	"code": {
+		"javascript": {
+			"lines": [
+				"function bellmanFord(nodes, edges, start) {",
+				"    const dist = {};",
+				"    for (const node of nodes) dist[node] = Infinity;",
+				"    dist[start] = 0;",
+				"",
+				"    for (let i = 1; i < nodes.length; i++) {",
+				"        let changed = false;",
+				"        for (const [node, neighbor, weight] of edges) {",
+				"            if (dist[node] + weight < dist[neighbor]) {",
+				"                dist[neighbor] = dist[node] + weight;",
+				"                changed = true;",
+				"            }",
+				"        }",
+				"        if (!changed) return dist;",
+				"    }",
+				"",
+				"    for (const [node, neighbor, weight] of edges) {",
+				"        if (dist[node] + weight < dist[neighbor]) throw new Error(\"Negative cycle\");",
+				"    }",
+				"    return dist;",
+				"}"
+			],
+			"steps": {
+				"init": [2, 3, 4],
+				"startRound": [6, 7],
+				"relax": [8, 9, 10, 11],
+				"skipEdge": [8, 9],
+				"endRound": [14],
+				"stopEarly": [14],
+				"checkEdge": [17, 18],
+				"negativeCycle": [17, 18],
+				"done": [20]
+			}
+		},
+		"python": {
+			"lines": [
+				"def bellman_ford(nodes, edges, start):",
+				"    dist = {node: float(\"inf\") for node in nodes}",
+				"    dist[start] = 0",
+				"",
+				"    for i in range(1, len(nodes)):",
+				"        changed = False",
+				"        for node, neighbor, weight in edges:",
+				"            if dist[node] + weight < dist[neighbor]:",
+				"                dist[neighbor] = dist[node] + weight",
+				"                changed = True",
+				"        if not changed:",
+				"            return dist",
+				"",
+				"    for node, neighbor, weight in edges:",
+				"        if dist[node] + weight < dist[neighbor]:",
+				"            raise ValueError(\"Negative cycle\")",
+				"    return dist"
+			],
+			"steps": {
+				"init": [2, 3],
+				"startRound": [5, 6],
+				"relax": [7, 8, 9, 10],
+				"skipEdge": [7, 8],
+				"endRound": [11],
+				"stopEarly": [11, 12],
+				"checkEdge": [14, 15],
+				"negativeCycle": [14, 15, 16],
+				"done": [17]
+			}
+		},
+		"java": {
+			"lines": [
+				"record Edge(String node, String neighbor, int weight) {}",
+				"",
+				"static Map<String, Double> bellmanFord(List<String> nodes, List<Edge> edges, String start) {",
+				"    Map<String, Double> dist = new HashMap<>();",
+				"    for (String node : nodes) dist.put(node, Double.POSITIVE_INFINITY);",
+				"    dist.put(start, 0.0);",
+				"",
+				"    for (int i = 1; i < nodes.size(); i++) {",
+				"        boolean changed = false;",
+				"        for (Edge edge : edges) {",
+				"            if (dist.get(edge.node()) + edge.weight() < dist.get(edge.neighbor())) {",
+				"                dist.put(edge.neighbor(), dist.get(edge.node()) + edge.weight());",
+				"                changed = true;",
+				"            }",
+				"        }",
+				"        if (!changed) return dist;",
+				"    }",
+				"",
+				"    for (Edge edge : edges) {",
+				"        if (dist.get(edge.node()) + edge.weight() < dist.get(edge.neighbor())) {",
+				"            throw new IllegalStateException(\"Negative cycle\");",
+				"        }",
+				"    }",
+				"    return dist;",
+				"}"
+			],
+			"steps": {
+				"init": [4, 5, 6],
+				"startRound": [8, 9],
+				"relax": [10, 11, 12, 13],
+				"skipEdge": [10, 11],
+				"endRound": [16],
+				"stopEarly": [16],
+				"checkEdge": [19, 20],
+				"negativeCycle": [19, 20, 21],
+				"done": [24]
+			}
+		}
+	}
+}

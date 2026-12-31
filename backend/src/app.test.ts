@@ -32,6 +32,7 @@ describe("API", () => {
 			"depthfirstsearch",
 			"topologicalsort",
 			"dijkstra",
+			"bellmanford",
 			"prim",
 			"kruskal",
 		]);

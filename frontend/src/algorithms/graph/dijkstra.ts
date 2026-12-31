@@ -4,7 +4,7 @@ import type { Graph, GraphStep } from "./graphState";
 import { GraphTracer, type GraphFocus } from "./graphTracer";
 import { randomWeightedGraph } from "./randomGraph";
 
-function distanceText(distance: number): string {
+export function distanceText(distance: number): string {
 	return distance === Infinity ? "∞" : String(distance);
 }
 

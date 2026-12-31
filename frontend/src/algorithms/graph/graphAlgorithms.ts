@@ -1,4 +1,5 @@
 import type { AlgorithmModule } from "../types";
+import { bellmanFordConfig } from "./bellmanFord";
 import { breadthFirstSearchConfig } from "./breadthFirstSearch";
 import { depthFirstSearchConfig } from "./depthFirstSearch";
 import { dijkstraConfig } from "./dijkstra";
@@ -12,6 +13,7 @@ export const algorithms = new Map<string, AlgorithmModule>([
 	["depthfirstsearch", createGraphModule(depthFirstSearchConfig)],
 	["topologicalsort", createGraphModule(topologicalSortConfig)],
 	["dijkstra", createGraphModule(dijkstraConfig)],
+	["bellmanford", createGraphModule(bellmanFordConfig)],
 	["prim", createGraphModule(primConfig)],
 	["kruskal", createGraphModule(kruskalConfig)],
 ]);
