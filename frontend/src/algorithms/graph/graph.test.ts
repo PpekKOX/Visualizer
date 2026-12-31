@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bellmanFord, bellmanFordConfig } from "./bellmanFord";
 import { breadthFirstSearch, breadthFirstSearchConfig } from "./breadthFirstSearch";
 import { depthFirstSearch, depthFirstSearchConfig } from "./depthFirstSearch";
 import { dijkstra, dijkstraConfig } from "./dijkstra";
@@ -86,6 +87,17 @@ function reachableFrom(graph: Graph, start: number): Set<number> {
 	}
 
 	return reached;
+}
+
+// Floyd–Warshall: the shortest distances from the start, or null if the start reaches a negative cycle.
+function distancesWithNegativeWeights(graph: Graph, start: number): number[] | null {
+	const dist = graph.nodes.map((_, a) => graph.nodes.map((_, b) => (a === b ? 0 : Infinity)));
+	graph.edges.forEach(([from, to], edge) => (dist[from][to] = graph.weights![edge]));
+	for (const via of dist.keys()) {
+		for (const from of dist.keys()) for (const to of dist.keys()) dist[from][to] = Math.min(dist[from][to], dist[from][via] + dist[via][to]);
+	}
+
+	return dist.some((row, node) => row[node] < 0 && dist[start][node] < Infinity) ? null : dist[start];
 }
 
 const nodeOf = (graph: Graph, label: string) => graph.nodes.findIndex((node) => node.label === label);
@@ -313,6 +325,98 @@ describe("dijkstra", () => {
 	});
 });
 
+describe("bellmanFord", () => {
+	const negativeCycleSteps = Array.from({ length: 200 }, () => bellmanFord(bellmanFordConfig.randomGraph()));
+
+	it("lets a negative edge make a path with more edges shorter", () => {
+		const steps = bellmanFord(graphOf("ABC", ["AB", "AC", "CB"], true, [2, 5, -4]));
+		const last = steps.at(-1)!;
+
+		expect(last.line).toBe("stopEarly");
+		expect(last.variables.dist).toEqual({ A: 0, B: 1, C: 5 });
+		expect([...last.state.treeEdges].sort()).toEqual([1, 2]);
+		expect(count(steps, "startRound")).toBe(2);
+	});
+
+	it("goes through the edges in alphabetical order and needs another round for a path against that order", () => {
+		const steps = bellmanFord(graphOf("ABCD", ["AD", "DB", "BC"], true, [1, 1, 1]));
+		const firstRound = steps.slice(0, steps.findIndex((step) => step.line === "endRound"));
+
+		expect(firstRound.filter((step) => step.variables.neighbor).map((step) => `${step.variables.node}${step.variables.neighbor}`)).toEqual(["AD", "BC", "DB"]);
+		expect([count(steps, "startRound"), count(steps, "endRound")]).toEqual([3, 2]);
+		expect(steps.at(-1)!.variables.dist).toEqual({ A: 0, B: 2, C: 3, D: 1 });
+	});
+
+	it("reports a negative cycle after V − 1 rounds and names it", () => {
+		const steps = bellmanFord(graphOf("ABC", ["AB", "BC", "CB"], true, [1, -2, 1]));
+
+		expect(steps.at(-1)!.line).toBe("negativeCycle");
+		expect(steps.at(-1)!.message).toContain("has a total weight of -1");
+		expect(count(steps, "startRound")).toBe(2);
+	});
+
+	it("finds the same distances as Floyd–Warshall and reports exactly the graphs with a negative cycle", () => {
+		for (const graph of negativeGraphs) {
+			const last = bellmanFord(graph).at(-1)!;
+			const expected = distancesWithNegativeWeights(graph, startOf(graph));
+
+			expect(last.line === "negativeCycle").toBe(expected === null);
+			if (expected) expect(graph.nodes.map((node) => (last.variables.dist as Record<string, number>)[node.label])).toEqual(expected);
+		}
+	});
+
+	it("lists the nodes a round changed and only stops after a round without changes", () => {
+		for (const steps of negativeCycleSteps) {
+			let relaxed = new Set<number>();
+			for (const step of steps) {
+				if (step.line === "startRound") relaxed = new Set();
+				if (step.line === "relax") relaxed.add(step.state.graph.edges[step.state.activeEdge!][1]);
+				if (step.line === "endRound") expect([...step.state.waiting].sort()).toEqual([...relaxed].sort());
+				if (step.line === "stopEarly") expect(relaxed.size).toBe(0);
+			}
+		}
+	});
+
+	it("shows the distances of the variables in the badges", () => {
+		for (const step of negativeCycleSteps[0]) {
+			const dist = step.variables.dist as Record<string, number>;
+			expect(step.state.graph.nodes.map((node) => (dist[node.label] === Infinity ? "∞" : String(dist[node.label])))).toEqual(step.state.badges);
+		}
+	});
+
+	it("ends with green edges along which every distance is exact, or with a cycle of negative weight", () => {
+		for (const steps of negativeCycleSteps) {
+			const last = steps.at(-1)!;
+			const { graph, treeEdges } = last.state;
+			const dist = graph.nodes.map((node) => (last.variables.dist as Record<string, number>)[node.label]);
+
+			if (last.line !== "negativeCycle") {
+				expect(treeEdges).toHaveLength(graph.nodes.length - 1);
+				for (const edge of treeEdges) expect(dist[graph.edges[edge][1]]).toBe(dist[graph.edges[edge][0]] + graph.weights![edge]);
+				continue;
+			}
+			const [, path, total] = last.message.match(/cycle: ([A-G](?: → [A-G])+) has a total weight of (-?\d+)/)!;
+			const cycle = path.split(" → ").map((label) => nodeOf(graph, label));
+			const weights = cycle.slice(1).map((to, index) => graph.weights![graph.edges.findIndex(([a, b]) => a === cycle[index] && b === to)]);
+			expect(cycle[0]).toBe(cycle.at(-1));
+			expect(weights.reduce((sum, weight) => sum + weight, 0)).toBe(Number(total));
+			expect(Number(total)).toBeLessThan(0);
+		}
+	});
+
+	it("gets a negative cycle in about every fourth random graph, and two rounds with a negative edge in the others", () => {
+		const cycles = negativeCycleSteps.filter((steps) => steps.at(-1)!.line === "negativeCycle").length;
+
+		expect(cycles).toBeGreaterThan(20);
+		expect(cycles).toBeLessThan(80);
+		for (const steps of negativeCycleSteps.filter((steps) => steps.at(-1)!.line !== "negativeCycle")) {
+			const { graph, treeEdges } = steps.at(-1)!.state;
+			expect(count(steps, "endRound")).toBeGreaterThanOrEqual(2);
+			expect(treeEdges.some((edge) => graph.weights![edge] < 0)).toBe(true);
+		}
+	});
+});
+
 describe("prim", () => {
 	it("grows the tree along the lightest edge to it, not along the shortest path", () => {
 		const graph = graphOf("ABCD", ["AB", "AC", "BC", "CD"], false, [1, 4, 2, 1]);
@@ -402,11 +506,12 @@ describe("graph modules", () => {
 		["breadthFirstSearch", breadthFirstSearchConfig],
 		["depthFirstSearch", depthFirstSearchConfig],
 		["dijkstra", dijkstraConfig],
+		["bellmanFord", bellmanFordConfig],
 		["prim", primConfig],
 		["kruskal", kruskalConfig],
 	] as const)("%s: every step key with a sound exists and gets its sound", (_name, config) => {
 		const module = createGraphModule(config);
-		const steps = Array.from({ length: 10 }, () => module.generateSteps()).flat();
+		const steps = Array.from({ length: 40 }, () => module.generateSteps()).flat();
 		const lines = new Set(steps.map((step) => step.line));
 
 		expect(Object.keys(config.actions).every((line) => lines.has(line))).toBe(true);

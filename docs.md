@@ -480,7 +480,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	- recursive generators keep the call stack and the highlighted range in sync (`sorting.test.ts`),
 	- Binary Search and Linear Search find every element and report missing ones (`searching.test.ts`),
 	- random graphs have the promised shape and every graph algorithm returns a correct result, e.g. Dijkstra the
-		true shortest distances and Prim and Kruskal a minimum spanning tree, checked against every possible tree
+		true shortest distances and Prim and Kruskal a minimum spanning tree, checked against every possible tree,
+		and Bellman–Ford the distances of Floyd–Warshall and a negative cycle exactly when there is one
 		(`graph.test.ts`),
 	- random grids always have a path, A* always finds the shortest one, Greedy best-first search a valid one and Jump
 		Point Search the shortest one with diagonal steps (`pathfinding.test.ts`),
