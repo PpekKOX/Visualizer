@@ -166,6 +166,8 @@ fixed layout of four columns:
 - `randomDirectedGraph()` gives every edge of the dense graph a direction. The edges a breadth-first search from A
 	uses point away from A, so A reaches every node, and the others get a random direction, so cycles are possible.
 - `randomNegativeWeightedGraph()` is that graph with weights, three of them from −6 to −1 (Bellman–Ford).
+- `randomFlowNetwork()` names a node of the first column S and the node of the last column T. Edges point to the
+	right, edges within a column either way, and none into S. The weights are the capacities (Edmonds–Karp).
 
 The step generators use `GraphTracer` (`graph/graphTracer.ts`), the graph version of `SortTracer`. It gets a
 function that returns the algorithm's own lists (`waiting`, `done` and optional `badges` and `edgeLabels`), and

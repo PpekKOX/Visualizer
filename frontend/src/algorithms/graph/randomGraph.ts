@@ -129,3 +129,19 @@ export function randomNegativeWeightedGraph(): Graph {
 
 	return graph;
 }
+
+// The source S sits in the first column and the sink T in the last one. Edges point to the right, edges within a
+// column either way, but none points into S. The weights are the capacities.
+export function randomFlowNetwork(): Graph {
+	const graph = randomDenseGraph();
+	const source = randomItem(nodesInColumn(0));
+	const sink = LAYOUT.length - 1;
+	const labels = shuffled(LABELS.slice(0, 5));
+	const nodes = graph.nodes.map((node, index) => ({ ...node, label: index === source ? "S" : index === sink ? "T" : labels.pop()! }));
+	const edges = graph.edges.map(([a, b]): [number, number] => {
+		const forward = a === source || (b !== source && (LAYOUT[a].column < LAYOUT[b].column || Math.random() < 0.5));
+		return forward ? [a, b] : [b, a];
+	});
+
+	return withWeights({ nodes, edges: sortedEdges(edges), directed: true });
+}
