@@ -183,8 +183,8 @@ call stack of recursive algorithms (DFS).
 | `edgeLabels`   | text on the edges instead of the weights  | flow / capacity (Edmonds–Karp)                  |
 | `colors`       | the fill of every node (see below)        | graph coloring only                             |
 
-Edge labels are pills that grow with their text, so one or two characters still get a circle and a label like
-`3/7` fits as well.
+Badges and edge labels are pills that grow with their text, so one or two characters still get a circle and a
+distance like `-45` or a label like `3/7` fits as well.
 
 Without a current node, as in Kruskal's algorithm, both ends of the edge in focus get a red badge.
 

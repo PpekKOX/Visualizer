@@ -18,6 +18,8 @@ type NodeStatus = "current" | "waiting" | "done" | "idle";
 const NODE_RADIUS = 5.5;
 const ARROW_SIZE = 2.4;
 const BADGE_OFFSET = 4.4;
+const BADGE_HEIGHT = 5;
+const BADGE_CHAR_WIDTH = 1.7;
 const LABEL_HEIGHT = 4.8;
 const LABEL_CHAR_WIDTH = 1.8;
 const NODE_COLORS: Record<NodeStatus, { fill: string; bg: string }> = {
@@ -111,7 +113,7 @@ function nodeHtml({ label, x, y }: GraphNode): string {
 			<circle cx="${x}" cy="${y}" r="${NODE_RADIUS}" />
 			<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="fill-slate-950 font-display text-[4.5px] font-bold">${escapeHtml(label)}</text>
 			<g>
-				<circle cx="${badgeX}" cy="${badgeY}" r="2.5" stroke-width="0.4" />
+				<rect y="${badgeY - BADGE_HEIGHT / 2}" height="${BADGE_HEIGHT}" rx="${BADGE_HEIGHT / 2}" stroke-width="0.4" />
 				<text x="${badgeX}" y="${badgeY}" text-anchor="middle" dominant-baseline="central" stroke="none" class="fill-white font-mono text-[2.8px] font-semibold"></text>
 			</g>
 		</g>`;
@@ -203,6 +205,9 @@ export class GraphView implements Visualizer<GraphState> {
 			circle.setAttribute("class", `transition-colors duration-200 ${nodeColor(state, index).fill} ${hasRing(state, index) ? RING.stroke : ""}`);
 			badge.setAttribute("class", this.compact || value === undefined ? "hidden" : badgeColor);
 			badge.lastElementChild!.textContent = value ?? "";
+			const width = pillWidth(value ?? "", BADGE_HEIGHT, BADGE_CHAR_WIDTH);
+			badge.firstElementChild!.setAttribute("x", String(state.graph.nodes[index].x + BADGE_OFFSET - width / 2));
+			badge.firstElementChild!.setAttribute("width", String(width));
 		});
 
 		this.lists.forEach((list, index) => {
