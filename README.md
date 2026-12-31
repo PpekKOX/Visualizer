@@ -51,6 +51,7 @@ It is built for visual learners and for anyone who wants to really see an algori
 | Graph              | Bellman–Ford Algorithm     | O(V · E)        | O(V)        |
 | Graph              | Prim's Algorithm           | O(V²)           | O(V)        |
 | Graph              | Kruskal's Algorithm        | O(E log E)      | O(V + E)    |
+| Graph              | Edmonds–Karp Algorithm     | O(V · E²)       | O(V + E)    |
 | Pathfinding        | Greedy Best-First Search   | O(V²)           | O(V)        |
 | Pathfinding        | A* Search                  | O(V²)           | O(V)        |
 | Pathfinding        | Jump Point Search          | O(V²)           | O(V)        |

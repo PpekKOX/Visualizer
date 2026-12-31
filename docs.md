@@ -213,6 +213,18 @@ rounds and a negative edge on a shortest path, so the negative weights always ma
 last round finds an edge that still makes a distance shorter, the generator follows the parents back V times from
 there, which always ends on the cycle, and names the cycle and its total weight in the message.
 
+### Edmonds–Karp
+
+Edmonds–Karp only draws the edges of the network, and `edgeLabels` shows `flow/capacity` on each of them. The
+breadth-first search also goes against an edge that carries flow (an edge of the residual graph). That step
+focuses the original edge and its message says that sending flow this way cancels some of it. `waiting` is the
+queue, `done` the nodes taken from it and `treeEdges` the path to T. The last step names the minimum cut: the edges
+from the reached nodes to the others, whose capacities add up to the maximum flow.
+
+Only about one random network in a hundred needs to cancel flow, so `randomEdmondsKarpNetwork()` first decides whether
+the run should (about every third run), and every network needs at least two paths. It tries new networks with
+`augmentingPaths(graph)`, the same algorithm without steps, which keeps these tries at about a millisecond.
+
 ### Graph Coloring
 
 The graph coloring algorithms reuse `GraphTracer`, `GraphView` and `createGraphModule` from the graph algorithms. When

@@ -35,6 +35,7 @@ describe("API", () => {
 			"bellmanford",
 			"prim",
 			"kruskal",
+			"edmondskarp",
 		]);
 		expect(response.body[3].slug).toBe("pathfindingAlgorithms");
 		expect(response.body[3].algorithms.map((a: { slug: string }) => a.slug)).toEqual([

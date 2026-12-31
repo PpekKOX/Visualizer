@@ -3,6 +3,7 @@ import { bellmanFordConfig } from "./bellmanFord";
 import { breadthFirstSearchConfig } from "./breadthFirstSearch";
 import { depthFirstSearchConfig } from "./depthFirstSearch";
 import { dijkstraConfig } from "./dijkstra";
+import { edmondsKarpConfig } from "./edmondsKarp";
 import { createGraphModule } from "./graphModule";
 import { kruskalConfig } from "./kruskal";
 import { primConfig } from "./prim";
@@ -16,4 +17,5 @@ export const algorithms = new Map<string, AlgorithmModule>([
 	["bellmanford", createGraphModule(bellmanFordConfig)],
 	["prim", createGraphModule(primConfig)],
 	["kruskal", createGraphModule(kruskalConfig)],
+	["edmondskarp", createGraphModule(edmondsKarpConfig)],
 ]);
