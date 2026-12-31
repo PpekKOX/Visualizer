@@ -164,7 +164,7 @@ fixed layout of four columns:
 	so every run shows a skipped edge.
 
 The step generators use `GraphTracer` (`graph/graphTracer.ts`), the graph version of `SortTracer`. It gets a
-function that returns the algorithm's own lists (`waiting`, `done` and optional `badges`), and
+function that returns the algorithm's own lists (`waiting`, `done` and optional `badges` and `edgeLabels`), and
 `trace.record(stepKey, message, variables, { current, edge })` takes a snapshot of them. `trace.neighbors(node)`
 returns the neighbors in alphabetical order, the same order the code examples use, and `call` / `return` keep the
 call stack of recursive algorithms (DFS).
@@ -180,14 +180,19 @@ call stack of recursive algorithms (DFS).
 | `treeEdges`    | green edges                               | edges that reached a node, spanning trees       |
 | `removedEdges` | faded edges                               | edges Kahn's algorithm removed, Kruskal skipped |
 | `badges`       | small label next to every node            | the in-degree, the distance, the root (Kruskal) |
+| `edgeLabels`   | text on the edges instead of the weights  | flow / capacity (Edmonds–Karp)                  |
 | `colors`       | the fill of every node (see below)        | graph coloring only                             |
+
+Edge labels are pills that grow with their text, so one or two characters still get a circle and a label like
+`3/7` fits as well.
 
 Without a current node, as in Kruskal's algorithm, both ends of the edge in focus get a red badge.
 
 Every graph algorithm exports a `GraphAlgorithmConfig` (e.g. `dijkstraConfig`) with its step generator, its random
 graph, the sound of each step key and the labels for the legend and for the lists below the graph. The chips in
 those lists have the same colour as their node. `view.hideCurrent` leaves the current node out of the legend for
-algorithms that never have one, and an empty `lists` hides the lists.
+algorithms that never have one, and an empty `lists` hides the lists. `view.note` adds a line under the legend that
+says what the numbers mean.
 
 ### Graph Coloring
 

@@ -22,6 +22,8 @@ export interface GraphState {
 	treeEdges: number[];
 	removedEdges: number[];
 	badges: string[];
+	// A text on every edge instead of its weight, e.g. the flow and the capacity.
+	edgeLabels?: string[];
 	// Graph coloring: the color of every node, null as long as it has none.
 	colors?: (number | null)[];
 }

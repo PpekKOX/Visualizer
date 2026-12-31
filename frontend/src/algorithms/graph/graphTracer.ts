@@ -11,7 +11,7 @@ export interface GraphFocus {
 	edge?: number;
 }
 
-type Snapshot = Pick<GraphState, "waiting" | "done" | "colors"> & { badges?: string[] };
+type Snapshot = Pick<GraphState, "waiting" | "done" | "colors" | "edgeLabels"> & { badges?: string[] };
 
 export class GraphTracer {
 	readonly steps: GraphStep[] = [];
@@ -58,7 +58,7 @@ export class GraphTracer {
 	}
 
 	record(line: string, message: string, variables: Variables, focus: GraphFocus = {}): void {
-		const { waiting, done, badges = [], colors } = this.snapshot();
+		const { waiting, done, badges = [], colors, edgeLabels } = this.snapshot();
 
 		this.steps.push({
 			line,
@@ -75,6 +75,7 @@ export class GraphTracer {
 				removedEdges: [...this.removedEdges],
 				badges: [...badges],
 				...(colors && { colors: [...colors] }),
+				...(edgeLabels && { edgeLabels: [...edgeLabels] }),
 			},
 		});
 	}

@@ -9,6 +9,7 @@ export interface GraphViewOptions {
 	done?: string;
 	uncolored?: string;
 	treeEdge?: string;
+	note?: string;
 	lists: { label: string; nodes: "waiting" | "done" }[];
 }
 
@@ -17,6 +18,8 @@ type NodeStatus = "current" | "waiting" | "done" | "idle";
 const NODE_RADIUS = 5.5;
 const ARROW_SIZE = 2.4;
 const BADGE_OFFSET = 4.4;
+const LABEL_HEIGHT = 4.8;
+const LABEL_CHAR_WIDTH = 1.8;
 const NODE_COLORS: Record<NodeStatus, { fill: string; bg: string }> = {
 	current: { fill: "fill-violet-400", bg: "bg-violet-400" },
 	waiting: { fill: "fill-amber-400", bg: "bg-amber-400" },
@@ -54,10 +57,26 @@ function point(x: number, y: number): string {
 	return `${x.toFixed(2)},${y.toFixed(2)}`;
 }
 
-function weightHtml(x: number, y: number, weight: number): string {
+// Wide enough for the text, but never narrower than high, so one or two characters get a circle.
+function pillWidth(text: string, height: number, charWidth: number): number {
+	return Math.max(height, text.length * charWidth + 1.6);
+}
+
+function middle(graph: Graph, edge: number): { x: number; y: number } {
+	const [from, to] = graph.edges[edge].map((node) => graph.nodes[node]);
+	return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+}
+
+function labelHtml({ x, y }: { x: number; y: number }): string {
 	return `
-		<circle cx="${x}" cy="${y}" r="2.4" stroke="currentColor" stroke-width="0.4" class="fill-slate-900" />
-		<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="fill-slate-100 font-mono text-[3px] font-semibold">${weight}</text>`;
+		<g data-label>
+			<rect y="${y - LABEL_HEIGHT / 2}" height="${LABEL_HEIGHT}" rx="${LABEL_HEIGHT / 2}" stroke="currentColor" stroke-width="0.4" class="fill-slate-900" />
+			<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="fill-slate-100 font-mono text-[3px] font-semibold"></text>
+		</g>`;
+}
+
+function edgeLabel({ graph, edgeLabels }: GraphState, edge: number): string | undefined {
+	return edgeLabels?.[edge] ?? graph.weights?.[edge].toString();
 }
 
 function edgeHtml(graph: Graph, edge: number, compact: boolean): string {
@@ -74,13 +93,12 @@ function edgeHtml(graph: Graph, edge: number, compact: boolean): string {
 	const arrow = graph.directed
 		? `<polygon points="${point(tipX, tipY)} ${point(baseX - dy * wing, baseY + dx * wing)} ${point(baseX + dy * wing, baseY - dx * wing)}" fill="currentColor" />`
 		: "";
-	const weight = graph.weights && !compact ? weightHtml((from.x + to.x) / 2, (from.y + to.y) / 2, graph.weights[edge]) : "";
 
 	return `
 		<g data-edge>
 			<line x1="${from.x + dx * NODE_RADIUS}" y1="${from.y + dy * NODE_RADIUS}" x2="${baseX}" y2="${baseY}" stroke="currentColor" stroke-width="0.6" />
 			${arrow}
-			${weight}
+			${compact ? "" : labelHtml(middle(graph, edge))}
 		</g>`;
 }
 
@@ -158,6 +176,7 @@ export class GraphView implements Visualizer<GraphState> {
 					${options.lists.map(list).join("")}
 				</dl>
 				${compact ? "" : legendHtml(legendItems(options))}
+				${compact || !options.note ? "" : `<p class="mt-2 text-center text-xs text-slate-500">${escapeHtml(options.note)}</p>`}
 			</div>`);
 		this.svg = this.element.querySelector("svg")!;
 		this.lists = [...this.element.querySelectorAll<HTMLElement>("[data-list]")];
@@ -173,6 +192,7 @@ export class GraphView implements Visualizer<GraphState> {
 			const color = active ? EDGE_COLORS.active : state.treeEdges.includes(index) ? EDGE_COLORS.tree : EDGE_COLORS.idle;
 			const removed = !active && state.removedEdges.includes(index);
 			edge.setAttribute("class", `transition-colors duration-200 ${color.text} ${removed ? "opacity-20" : ""}`);
+			if (!this.compact) this.renderLabel(state, index);
 		});
 
 		this.nodes.forEach((node, index) => {
@@ -188,6 +208,18 @@ export class GraphView implements Visualizer<GraphState> {
 		this.lists.forEach((list, index) => {
 			list.innerHTML = chipsHtml(state, state[this.options.lists[index].nodes]);
 		});
+	}
+
+	private renderLabel(state: GraphState, edge: number): void {
+		const label = this.edges[edge].querySelector("[data-label]")!;
+		const text = edgeLabel(state, edge);
+		label.setAttribute("class", text === undefined ? "hidden" : "");
+		if (text === undefined) return;
+
+		const width = pillWidth(text, LABEL_HEIGHT, LABEL_CHAR_WIDTH);
+		label.firstElementChild!.setAttribute("x", String(middle(state.graph, edge).x - width / 2));
+		label.firstElementChild!.setAttribute("width", String(width));
+		label.lastElementChild!.textContent = text;
 	}
 
 	private draw(graph: Graph): void {
