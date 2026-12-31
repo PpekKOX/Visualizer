@@ -493,8 +493,8 @@ JetBrains Mono for code (`font-mono`). Ligatures are turned off for code, so `==
 	- Binary Search and Linear Search find every element and report missing ones (`searching.test.ts`),
 	- random graphs have the promised shape and every graph algorithm returns a correct result, e.g. Dijkstra the
 		true shortest distances and Prim and Kruskal a minimum spanning tree, checked against every possible tree,
-		and Bellman–Ford the distances of Floyd–Warshall and a negative cycle exactly when there is one
-		(`graph.test.ts`),
+		Bellman–Ford the distances of Floyd–Warshall and a negative cycle exactly when there is one, and Edmonds–Karp
+		a flow as big as the smallest cut that never overloads an edge or gets lost at a node (`graph.test.ts`),
 	- random grids always have a path, A* always finds the shortest one, Greedy best-first search a valid one and Jump
 		Point Search the shortest one with diagonal steps (`pathfinding.test.ts`),
 	- a finished maze connects all rooms without a loop, the backtracker keeps its call stack in sync and Prim picks every

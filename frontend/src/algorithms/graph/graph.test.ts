@@ -3,6 +3,7 @@ import { bellmanFord, bellmanFordConfig } from "./bellmanFord";
 import { breadthFirstSearch, breadthFirstSearchConfig } from "./breadthFirstSearch";
 import { depthFirstSearch, depthFirstSearchConfig } from "./depthFirstSearch";
 import { dijkstra, dijkstraConfig } from "./dijkstra";
+import { augmentingPaths, edmondsKarp, edmondsKarpConfig } from "./edmondsKarp";
 import { createGraphModule } from "./graphModule";
 import type { Graph, GraphStep } from "./graphState";
 import { kruskal, kruskalConfig } from "./kruskal";
@@ -101,6 +102,21 @@ function distancesWithNegativeWeights(graph: Graph, start: number): number[] | n
 }
 
 const nodeOf = (graph: Graph, label: string) => graph.nodes.findIndex((node) => node.label === label);
+const flowsOf = (step: GraphStep) => step.state.edgeLabels!.map((text) => Number(text.split("/")[0]));
+
+// Max-flow min-cut: the smallest total capacity of the edges leaving a set of nodes with S but without T.
+function minimumCut(graph: Graph): number {
+	const source = nodeOf(graph, "S");
+	const others = graph.nodes.flatMap((_, node) => (node === source || node === nodeOf(graph, "T") ? [] : [node]));
+	let best = Infinity;
+
+	for (let mask = 0; mask < 1 << others.length; mask++) {
+		const side = new Set([source, ...others.filter((_, index) => mask & (1 << index))]);
+		best = Math.min(best, graph.edges.reduce((sum, [from, to], edge) => sum + (side.has(from) && !side.has(to) ? graph.weights![edge] : 0), 0));
+	}
+
+	return best;
+}
 
 const treeWeight = (graph: Graph, step: GraphStep) => step.state.treeEdges.reduce((sum, edge) => sum + graph.weights![edge], 0);
 
@@ -500,6 +516,90 @@ describe("kruskal", () => {
 	});
 });
 
+describe("edmondsKarp", () => {
+	const runs = Array.from({ length: 100 }, () => edmondsKarp(edmondsKarpConfig.randomGraph()));
+
+	it("splits the flow over several paths until no path to T is left", () => {
+		const steps = edmondsKarp(graphOf("SABT", ["SA", "SB", "AT", "AB", "BT"], true, [3, 2, 2, 1, 3]));
+		const last = steps.at(-1)!;
+
+		expect(last.line).toBe("noPath");
+		expect(last.variables.maxFlow).toBe(5);
+		expect(last.state.edgeLabels).toEqual(["3/3", "2/2", "2/2", "1/1", "3/3"]);
+		expect(steps.filter((step) => step.line === "augment").map((step) => step.variables.bottleneck)).toEqual([2, 2, 1]);
+		expect(last.message).toContain("S → A and S → B, whose capacities add up to 3 + 2 = 5");
+	});
+
+	it("sends flow back against an edge when that is the only way left", () => {
+		const steps = edmondsKarp(graphOf("SABCDET", ["SA", "AB", "BT", "SC", "CB", "AD", "DE", "ET"], true, [1, 1, 1, 1, 1, 1, 1, 1]));
+		const augments = steps.filter((step) => step.line === "augment");
+
+		expect(augments[1].message).toContain("A → B carries 1 less, because the path goes against it.");
+		expect(augments.map((step) => step.state.edgeLabels)).toEqual([
+			["1/1", "1/1", "1/1", "0/1", "0/1", "0/1", "0/1", "0/1"],
+			["1/1", "0/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1"],
+		]);
+		expect(steps.at(-1)!.variables.maxFlow).toBe(2);
+	});
+
+	it("finds the maximum flow, which equals the smallest cut", () => {
+		for (const steps of runs) expect(steps.at(-1)!.variables.maxFlow).toBe(minimumCut(steps[0].state.graph));
+	});
+
+	it("never overloads an edge and keeps the flow balanced at every node but S and T", () => {
+		for (const steps of runs) {
+			const { graph } = steps[0].state;
+			for (const step of steps) {
+				const flows = flowsOf(step);
+				flows.forEach((flow, edge) => expect(flow >= 0 && flow <= graph.weights![edge]).toBe(true));
+				graph.nodes.forEach((node, index) => {
+					const inflow = graph.edges.reduce((sum, [, to], edge) => sum + (to === index ? flows[edge] : 0), 0);
+					const outflow = graph.edges.reduce((sum, [from], edge) => sum + (from === index ? flows[edge] : 0), 0);
+					if (node.label === "S") expect(outflow).toBe(step.variables.maxFlow);
+					else if (node.label !== "T") expect(inflow).toBe(outflow);
+				});
+			}
+		}
+	});
+
+	it("never takes a path with fewer edges than the one before", () => {
+		for (const steps of runs) {
+			const lengths = steps.filter((step) => step.line === "findBottleneck").map((step) => step.state.treeEdges.length);
+			lengths.slice(1).forEach((length, index) => expect(length).toBeGreaterThanOrEqual(lengths[index]));
+		}
+	});
+
+	it("ends with the reached nodes, which only full edges lead away from and only empty edges lead into", () => {
+		for (const steps of runs) {
+			const last = steps.at(-1)!;
+			const { graph } = last.state;
+			const reached = new Set(last.state.done);
+			const flows = flowsOf(last);
+
+			expect([reached.has(nodeOf(graph, "S")), reached.has(nodeOf(graph, "T"))]).toEqual([true, false]);
+			graph.edges.forEach(([from, to], edge) => {
+				if (reached.has(from) && !reached.has(to)) expect(flows[edge]).toBe(graph.weights![edge]);
+				if (!reached.has(from) && reached.has(to)) expect(flows[edge]).toBe(0);
+			});
+		}
+	});
+
+	it("counts the same paths without steps as with them", () => {
+		for (const steps of runs) {
+			const cancels = steps.some((step, index) => step.line === "augment" && flowsOf(step).some((flow, edge) => flow < flowsOf(steps[index - 1])[edge]));
+			expect(augmentingPaths(steps[0].state.graph)).toEqual({ paths: count(steps, "augment"), cancels });
+		}
+	});
+
+	it("gets random networks with at least two paths, and about every third one cancels flow", () => {
+		const cancelling = runs.filter((steps) => augmentingPaths(steps[0].state.graph).cancels).length;
+
+		expect(runs.every((steps) => count(steps, "augment") >= 2)).toBe(true);
+		expect(cancelling).toBeGreaterThan(10);
+		expect(cancelling).toBeLessThan(55);
+	});
+});
+
 describe("graph modules", () => {
 	it.each([
 		["topologicalSort", topologicalSortConfig],
@@ -509,6 +609,7 @@ describe("graph modules", () => {
 		["bellmanFord", bellmanFordConfig],
 		["prim", primConfig],
 		["kruskal", kruskalConfig],
+		["edmondsKarp", edmondsKarpConfig],
 	] as const)("%s: every step key with a sound exists and gets its sound", (_name, config) => {
 		const module = createGraphModule(config);
 		const steps = Array.from({ length: 40 }, () => module.generateSteps()).flat();
