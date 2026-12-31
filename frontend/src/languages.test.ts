@@ -13,6 +13,11 @@ describe("formatValue", () => {
 		expect(formatValue({ A: 0, B: Infinity }, "python")).toBe("{A: 0, B: ∞}");
 	});
 
+	it("writes null the way the language does", () => {
+		expect(formatValue({ S: null, A: "S" }, "javascript")).toBe("{S: null, A: S}");
+		expect(formatValue({ S: null, A: "S" }, "python")).toBe("{S: None, A: S}");
+	});
+
 	it("writes booleans the way the language does", () => {
 		expect(formatValue(true, "javascript")).toBe("true");
 		expect(formatValue(false, "python")).toBe("False");
