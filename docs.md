@@ -97,7 +97,8 @@ The frontend runs the algorithm once and records every step up front. A step is:
 - `variables` fill the variables panel. Values that differ from the previous step are highlighted. A value can
 	be a number, a string, a boolean, a list or a map of numbers or strings (like `inDegree` in Topological Sort
 	or `parent` in Kruskal's algorithm).
-	`Infinity` is shown as `∞` in every language.
+	`Infinity` is shown as `∞` in every language, and `null` (S has no parent in Edmonds–Karp) as `None` in Python
+	and `null` in the others.
 - `line` is a language-independent **step key**. Each language's code in the JSON maps step keys to the
 	1-based line numbers that run during that step:
 

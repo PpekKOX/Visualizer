@@ -10,16 +10,18 @@ export const LANGUAGE_LABELS: Record<LanguageId, string> = {
 	java: "Java",
 };
 
-function formatItem(value: number | string | boolean): string {
+function formatItem(value: number | string | boolean | null, language: LanguageId): string {
+	if (value === null) return language === "python" ? "None" : "null";
+
 	return value === Infinity ? "∞" : String(value);
 }
 
 export function formatValue(value: VariableValue, language: LanguageId): string {
-	if (Array.isArray(value)) return `[${value.map(formatItem).join(", ")}]`;
-	if (typeof value === "object") return `{${Object.entries(value).map(([key, item]) => `${key}: ${formatItem(item)}`).join(", ")}}`;
+	if (Array.isArray(value)) return `[${value.map((item) => formatItem(item, language)).join(", ")}]`;
+	if (typeof value === "object") return `{${Object.entries(value).map(([key, item]) => `${key}: ${formatItem(item, language)}`).join(", ")}}`;
 	if (typeof value === "boolean" && language === "python") return value ? "True" : "False";
 
-	return formatItem(value);
+	return formatItem(value, language);
 }
 
 export function loadPreferredLanguage(available: LanguageId[]): LanguageId {
